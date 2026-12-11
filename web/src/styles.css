@@ -1,0 +1,1226 @@
+* { box-sizing: border-box; }
+/* 화면 전체 높이·폭. 설정의 화면 크기(zoom)를 바꾸면 App 이 확대 전 크기(px)로 덮어써 화면 밖으로 넘치지 않게 함 */
+:root { --vh: 100vh; --vw: 100vw; }
+
+/* ───── 디자인 토큰 (docs/guide/03-screens.md `디자인 시스템`) ─────
+   색·글자 크기·글꼴은 이 변수로만 지정. 테마(data-hub-theme)·화면 밀도(data-ui-density)는 <html> 속성으로 App 이 바꿈
+   기본 테마 = Astryx: 허브 토큰을 Astryx neutral 테마의 의미 토큰(--color-* 등, main.jsx 의 theme.css)에 연결 */
+:root {
+  --surface-0: var(--color-background-body);      /* 바탕 (가운데 화면) */
+  --surface-side: var(--color-background-body);   /* 왼쪽 작업 목록·아이콘 레일 */
+  --surface-1: var(--color-background-body);      /* 작업 패널 본문 */
+  --surface-panel: var(--color-background-muted); /* 작업 패널 틀·보조 상자 */
+  --surface-card: var(--color-background-surface);/* 카드 */
+  --surface-2: var(--color-background-surface);   /* 입력·버튼 */
+  --surface-hover: var(--color-overlay-hover);    /* 행 호버·구분선 (반투명) */
+  --surface-3: var(--color-accent-muted);         /* 선택·떠 있는 표면 */
+  --surface-code: var(--color-syntax-background); /* 코드·diff */
+  --border: var(--color-border-emphasized);       /* 입력·버튼 테두리 */
+  --border-soft: var(--color-border);             /* 영역 구분선 */
+  --text: var(--color-text-primary);
+  --text-muted: var(--color-text-secondary);
+  --text-dim: var(--color-icon-secondary);
+  --text-faint: color-mix(in srgb, var(--color-text-secondary) 60%, var(--color-text-disabled));
+  --accent: var(--color-accent);                  /* 파랑 (astryx-setup.css 에서 --color-accent 를 정보 파랑으로 덮음) */
+  --accent-line: color-mix(in srgb, var(--color-accent) 55%, var(--color-background-body));
+  --accent-soft: var(--color-accent-muted);
+  --primary: var(--color-accent-muted);           /* 흰 글자를 얹는 버튼 바탕이라 어두운 강조색 */
+  --status-running: var(--color-info);
+  --status-completed: var(--color-success);
+  --status-failed: var(--color-error);
+  --status-stopped: var(--color-text-warning);
+  --status-pending: var(--text-dim);
+  --status-waiting: var(--color-text-teal);
+  --unseen: var(--color-warning);
+  --warn-text: var(--color-text-warning);
+  --shadow-card: var(--shadow-low);
+  --shadow-float: var(--shadow-high);
+  --radius: var(--radius-inner);
+  --radius-lg: var(--radius-container);
+  --font: var(--font-family-body);                /* Figtree + 한글 Pretendard (astryx-setup.css) */
+  --mono: 'D2Coding', Consolas, 'Malgun Gothic', monospace;
+  /* 글자 크기 5단계 + 아주 작은 배지용 */
+  --fs-2xs: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 15px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+  /* 화면 밀도: 목록 행 높이·로그 간격 */
+  --row-h: 30px;
+  --row-h-two: 48px;
+  --event-pad: 10px;
+  --rail-w: 56px;
+}
+/* 이전 기본 테마 (설정 `화면 테마: 미드나이트`): 테두리선을 줄이고 표면 밝기 단계와 옅은 그림자로 영역을 나눔. 클래식도 이 값 위에 덮어씀 */
+:root:is([data-hub-theme="midnight"], [data-hub-theme="classic"]) {
+  --surface-0: #0e1014;      /* 바탕 (가운데 화면) */
+  --surface-side: #13161c;   /* 왼쪽 작업 목록·아이콘 레일 */
+  --surface-1: #13161c;      /* 작업 패널 본문 */
+  --surface-panel: #13161c;  /* 작업 패널 틀·보조 상자 */
+  --surface-card: #181c23;   /* 카드 */
+  --surface-2: #1c2029;      /* 입력·버튼 */
+  --surface-hover: #1a1e26;  /* 행 호버·구분선 */
+  --surface-3: #232836;      /* 선택·떠 있는 표면 */
+  --surface-code: #0b0d10;   /* 코드·diff */
+  --border: #2c313d;         /* 입력·버튼 테두리 */
+  --border-soft: rgba(255, 255, 255, 0.05); /* 영역 구분선 */
+  --text: #e6e9ef;
+  --text-muted: #a7b0bf;
+  --text-dim: #8a93a3;
+  --text-faint: #646c7a;
+  --accent: #7aa2ff;
+  --accent-line: #4a66c9;
+  --accent-soft: #1f2840;
+  --primary: #3552c4;
+  --status-running: var(--accent);
+  --status-completed: #57c27a;
+  --status-failed: #f06c6c;
+  --status-stopped: #c9a94a;
+  --status-pending: var(--text-dim);
+  --status-waiting: #4fc1c9;
+  --unseen: #ffd866;
+  --warn-text: #e8c37a;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.22);
+  --shadow-float: 0 8px 28px rgba(0, 0, 0, 0.5);
+  --radius: 6px;
+  --radius-lg: 10px;
+  --font: 'Pretendard', 'Pretendard Variable', 'Segoe UI', 'Malgun Gothic', sans-serif;
+}
+/* 그 이전 테마 (설정 `화면 테마: 클래식`) */
+:root[data-hub-theme="classic"] {
+  --surface-0: #15171c;
+  --surface-side: #15171c;
+  --surface-1: #1b1e25;
+  --surface-panel: #181b21;
+  --surface-card: #1a1d24;
+  --surface-2: #22252d;
+  --surface-hover: #1e2128;
+  --surface-3: #262a33;
+  --surface-code: #111317;
+  --border: #353a45;
+  --border-soft: #2a2e37;
+  --text: #e8ebf0;
+  --text-muted: #aab3c2;
+  --text-dim: #8f98a8;
+  --text-faint: #6b7280;
+  --accent: #6cb6ff;
+  --accent-line: #3b5f9c;
+  --accent-soft: #22324d;
+  --primary: #2d4a7a;
+  --shadow-card: none;
+}
+/* 화면 밀도 (설정 `화면 밀도`). 보통은 :root 값 */
+:root[data-ui-density="compact"] { --fs-md: 14px; --fs-sm: 12.5px; --fs-xs: 11.5px; --row-h: 26px; --row-h-two: 42px; --event-pad: 6px; }
+:root[data-ui-density="comfy"] { --fs-md: 16px; --fs-sm: 14px; --fs-xs: 12.5px; --fs-2xs: 11.5px; --row-h: 34px; --row-h-two: 54px; --event-pad: 14px; }
+
+.task-checklist { flex-shrink: 0; margin: 10px 20px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-card); }
+.checklist-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.checklist-count { font-size: var(--fs-sm); color: var(--text-muted); }
+.checklist-items { list-style: none; padding: 0; margin: 8px 0; max-height: 210px; overflow-y: auto; }
+/* 오른쪽 작업 패널: 상자 없이 패널 스크롤로 전체 항목을 이어서 보여줌 */
+.task-checklist-flat { margin: 0; padding: 0; border: none; background: none; }
+.task-checklist-flat .checklist-items { max-height: none; overflow: visible; }
+/* 상태 색: 항목·세부 작업·색 띠 칸이 각자 --cl 을 정해 안쪽 요소가 따라 씀 */
+.checklist-item, .checklist-step, .checklist-segment { --cl: var(--text-faint); }
+.checklist-in_progress { --cl: var(--accent); }
+.checklist-done { --cl: var(--status-completed); }
+.checklist-blocked { --cl: var(--status-failed); }
+.checklist-interrupted.checklist-in_progress { --cl: var(--status-stopped); }
+.checklist-segments { display: flex; gap: 3px; margin-top: 8px; }
+.checklist-segment { flex: 1; min-width: 6px; height: 8px; padding: 0; border: 0; border-radius: 2px; background: var(--cl); cursor: pointer; }
+.checklist-segment.checklist-pending { background: var(--border); }
+.checklist-segment:disabled { cursor: default; opacity: .6; }
+.checklist-segment:not(:disabled):hover, .checklist-segment:focus-visible { outline: 1px solid var(--text); outline-offset: 1px; }
+.checklist-item { margin: 4px 0; border-left: 3px solid var(--cl); border-radius: 4px; background: var(--surface-2); font-size: var(--fs-sm); }
+.checklist-item-head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.checklist-item-head:hover { background: var(--surface-3); }
+.checklist-index { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; border-radius: 10px; background: var(--cl); color: var(--color-on-light); font-size: var(--fs-2xs); font-weight: 700; flex-shrink: 0; }
+.checklist-pending > .checklist-item-head > .checklist-index { background: var(--border); color: var(--text-muted); }
+.checklist-item-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.checklist-done > .checklist-item-head .checklist-item-label { color: var(--text-muted); }
+.checklist-chevron { color: var(--text-muted); font-size: var(--fs-2xs); flex-shrink: 0; }
+.checklist-item-body { padding: 0 8px 8px 36px; }
+.checklist-step { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; }
+.checklist-symbol { width: 18px; flex-shrink: 0; color: var(--cl); }
+.checklist-item-content { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.checklist-item-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.checklist-state { font-size: var(--fs-xs); color: var(--cl); flex-shrink: 0; }
+.checklist-pending > .checklist-item-head > .checklist-state, .checklist-step.checklist-pending .checklist-state { color: var(--text-muted); }
+.checklist-detail { margin: 2px 0 0; color: var(--text-muted); }
+.checklist-note { margin: 6px 0 0; font-size: var(--fs-xs); color: var(--text-muted); }
+.checklist-steps { list-style: none; padding: 0 0 0 8px; margin: 6px 0; border-left: 2px solid var(--border); }
+.checklist-evidence { margin: 5px 0; color: var(--color-text-success); white-space: pre-wrap; }
+.checklist-step-count { font-size: var(--fs-xs); color: var(--text-muted); }
+.checklist-files { list-style: none; padding: 0; margin: 2px 0 4px; color: var(--text-muted); font-size: var(--fs-xs); overflow-wrap: anywhere; }
+/* 제외(cancelled)·허브 추정(source report) 항목 */
+.checklist-cancelled { --cl: var(--border); }
+.checklist-cancelled > .checklist-item-head .checklist-item-label, .checklist-step.checklist-cancelled .checklist-item-title > span:first-child { text-decoration: line-through; color: var(--text-muted); }
+.checklist-guess { border-left-style: dashed; }
+.checklist-guess > .checklist-item-head .checklist-state { color: var(--unseen); }
+.checklist-badge { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 3px; background: var(--surface-3); color: var(--text-muted); font-size: var(--fs-2xs); vertical-align: 1px; }
+/* 작업 화면 체크리스트 꼬리표는 Astryx Badge (TaskChecklist.jsx). 위 .checklist-badge 는 홈 화면이 씀 */
+.checklist-tag { margin-left: 6px; vertical-align: 1px; }
+.checklist-badge-failed { background: color-mix(in srgb, var(--status-failed) 30%, transparent); color: var(--text); }
+.checklist-check-passed { color: var(--status-completed); }
+.checklist-check-failed { color: var(--status-failed); }
+.checklist-blocked-reason { color: var(--text); }
+.checklist-lint { color: var(--status-stopped); }
+.checklist-file-untouched { color: var(--status-stopped); }
+.checklist-round { margin: 8px 0 2px; font-size: var(--fs-2xs); color: var(--text-muted); letter-spacing: .02em; }
+/* 항목 편집 줄·추가 칸: 단추·입력은 Astryx (TaskChecklist.jsx) */
+.checklist-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; font-size: var(--fs-xs); }
+.checklist-rename { display: inline-flex; align-items: center; gap: 4px; }
+.checklist-add { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.checklist-add-input { flex: 1; min-width: 0; }
+.checklist-error { margin: 6px 0; }
+.checklist-empty { margin: 6px 0; }
+.checklist-rejects, .checklist-history { margin-top: 6px; font-size: var(--fs-xs); color: var(--text-muted); }
+.checklist-rejects > summary { color: var(--status-stopped); cursor: pointer; }
+.checklist-history > summary { cursor: pointer; }
+.checklist-rejects ul, .checklist-history ol { margin: 4px 0; padding-left: 18px; }
+.checklist-history ul { margin: 0; padding-left: 14px; }
+.log-flash { outline: 2px solid var(--accent); outline-offset: 2px; transition: outline-color .3s; }
+.progress-track li.checklist-cancelled::before { background: var(--border); }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--surface-0);
+  color: var(--text);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+
+/* 허브 기본 입력·단추 모양. Astryx 부품 안의 button·input 은 빼야 함: Astryx 는 여백·배경 초기화를 reset 층에 맡기는데
+   이 규칙(legacy 층)이 reset 보다 위라 그대로 두면 부품 안쪽까지 덮어씀. Astryx(StyleX) 요소는 클래스가 `x…` 로 시작하는 원자 클래스를 가짐
+   (허브 클래스는 x 로 시작하지 않음). :where 로 감싸 특이도는 0 — 허브의 클래스 규칙이 항상 이김 */
+:where(button, input, select, textarea):not(:where([class^="x"], [class*=" x"])) {
+  font: inherit;
+  color: inherit;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+:where(button):not(:where([class^="x"], [class*=" x"])) { cursor: pointer; }
+:where(button:disabled):not(:where([class^="x"], [class*=" x"])) { opacity: 0.5; cursor: default; }
+:where(button, input, select, textarea):focus-visible:not(:where([class^="x"], [class*=" x"])) { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.primary-button { background: var(--primary); border-color: var(--accent-line); }
+.link-button { padding: 0; background: none; border: none; color: var(--accent); font-size: inherit; }
+.checkbox-label { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--text-muted); cursor: pointer; }
+.checkbox-label input { padding: 0; }
+
+.layout { display: flex; height: var(--vh); }
+
+/* 처음 시작하기 안내 (NewSessionForm.jsx, 상자는 Astryx Banner) 의 단계 목록 */
+.start-guide-steps { margin: 4px 0 0; padding-left: 20px; }
+.start-guide-steps > li { margin-bottom: 4px; }
+.mode-guide { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-left: 3px solid var(--accent-line); border-radius: 0 6px 6px 0; background: var(--surface-card); font-size: var(--fs-sm); color: var(--text-muted); }
+.mode-guide strong { color: var(--text); font-size: var(--fs-sm); }
+.mode-guide-cost { color: var(--text-dim); }
+.usage-legend { color: var(--text-dim); }
+.usage-provider { display: inline-flex; align-items: center; gap: 6px; cursor: help; }
+.usage-meter { display: inline-flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; }
+.usage-meter-bar { display: inline-block; width: 28px; height: 5px; border-radius: 3px; background: var(--border-soft); overflow: hidden; }
+.usage-meter-bar > span { display: block; height: 100%; background: var(--status-completed); }
+.usage-meter-mid > span { background: var(--color-warning); }
+.usage-meter-high > span { background: var(--status-failed); }
+
+/* 사이드바: 상단(새 작업) · 가운데 목록만 스크롤 · 하단(관리 기능) */
+.sidebar:not(.sidebar-collapsed) { display: flex; flex-direction: column; overflow: hidden; }
+.sidebar-scroll { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
+
+/* 필터 한 줄: 프로젝트 · AI · 제목 검색 (칸은 Astryx Selector·TextInput, 여기서는 줄 배치·비율만) */
+.sidebar-filters { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
+.sidebar-filter-row { display: flex; align-items: center; gap: 4px; }
+.sidebar-filter-row > * { min-width: 0; }
+.filter-provider { flex: 0.9; }
+.filter-search { flex: 1.4; }
+.session-group-empty { margin: 0 4px 8px 26px; font-size: var(--fs-sm); color: var(--text-dim); }
+.home-unseen { margin-right: 6px; vertical-align: middle; }
+.pin-mark { margin-right: 4px; font-size: var(--fs-xs); }
+
+.loading-text { margin: 24px; color: var(--text-muted); }
+/* 불러오기 실패 안내 (App.jsx LoadProblem = Astryx Banner): 바깥 여백만 */
+.load-problem { margin: 16px 20px; }
+.sidebar .load-problem { margin: 8px 0; }
+
+.sidebar {
+  width: var(--sidebar-width, 330px);
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding: 12px;
+  border-right: 1px solid var(--border-soft);
+}
+
+.title-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; min-width: 0; }
+.title-row h2 { flex: 1; min-width: 200px; margin: 0 0 4px; font-size: var(--fs-xl); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.usage-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: var(--fs-sm); color: var(--text-muted); }
+.usage-summary > span { white-space: nowrap; }
+.usage-observed { color: var(--text-dim); }
+.usage-stale { opacity: 0.6; }
+
+/* 빌드 실패 출력 (ServerRestart.jsx, Astryx Banner 안) */
+.hub-restart-output { max-height: 200px; overflow: auto; margin: 6px 0 0; padding: 8px; border-radius: var(--radius); background: var(--surface-code); color: var(--text); font-size: var(--fs-xs); white-space: pre-wrap; word-break: break-word; }
+/* 새 메시지 없이 맨 아래에서 벗어나 있을 때의 복귀 버튼은 덜 눈에 띄게 */
+/* 작업 요청 패널: 접으면 첫 줄만, 펼치면 긴 요청은 패널 안에서 스크롤 */
+/* 하위 작업: 부모 화면 목록 카드, 자식 화면의 상위 작업 링크, 새 작업 폼 안내 */
+.subtask-card { flex-shrink: 0; max-height: 25vh; overflow-y: auto; padding: 6px 20px; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-sm); }
+/* 목록을 스크롤해도 머리줄(접기·합계·추가)은 카드 위에 고정 */
+.subtask-card-header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 10px; background: var(--surface-0); }
+.subtask-card-header h4 { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; flex: 1; font-size: var(--fs-sm); color: var(--text-muted); }
+.subtask-collapsed-summary { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: normal; color: var(--text-dim); }
+.subtask-list { list-style: none; padding: 0; margin: 4px 0 0; }
+.subtask-list:empty { display: none; }
+.subtask-list li { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 2px 0; }
+/* 하위 작업 한 줄 표기: 제목만 줄어들고 상태·짧은 표시는 줄바꿈 없이 (자세한 설명은 툴팁) */
+.subtask-list li > :not(.subtask-link), .subtask-proposal summary > :not(.subtask-proposal-title) { flex-shrink: 0; white-space: nowrap; }
+/* 하위 작업 제목·상위 작업 링크는 Astryx Link(maxLines 1 로 말줄임), 상태·꼬리표는 Astryx Badge (SessionView.jsx) */
+.subtask-link { min-width: 0; text-align: left; }
+.subtask-parent-link { max-width: 100%; margin-bottom: 2px; text-align: left; }
+/* 새 작업 폼의 하위 작업 안내 (상자는 Astryx Banner): 작업 폴더 줄은 설명 위 한 줄로 */
+.subtask-notice-folder { display: block; }
+.checklist-subtask { margin-top: 6px; font-size: var(--fs-xs); }
+.subtask-proposals { margin-top: 6px; }
+.subtask-proposals-hint { margin: 0 0 2px; font-size: var(--fs-xs); }
+.subtask-approve-all { margin-left: 8px; }
+.subtask-proposal-list { list-style: none; padding: 0; margin: 0; }
+.subtask-proposal { display: flex; align-items: flex-start; gap: 8px; padding: 2px 0; }
+.subtask-proposal details { flex: 1; min-width: 0; }
+.subtask-proposal summary { display: flex; align-items: center; gap: 8px; min-width: 0; cursor: pointer; }
+.subtask-proposal-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.subtask-proposal-prompt { margin: 4px 0 4px 14px; padding: 4px 10px; border-left: 2px solid var(--accent-line); font-size: var(--fs-xs); }
+.subtask-proposal-actions { display: flex; flex-shrink: 0; gap: 6px; }
+/* 상주 기억 수정안 카드 (MemoryProposalCard.jsx) */
+.memory-proposal-card { max-height: 45vh; }
+.memory-proposal-body { display: flex; flex-direction: column; gap: 6px; padding: 4px 0 6px; }
+.memory-proposal-text { margin: 0; }
+.memory-proposal-fields { display: grid; gap: 6px; }
+.memory-change-list { list-style: none; margin: 0; padding: 0; font-size: var(--fs-xs); }
+.memory-change { padding: 1px 0 1px 8px; border-left: 2px solid var(--border-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+.memory-change-add { border-left-color: var(--status-completed); }
+.memory-change-remove { border-left-color: var(--status-failed); color: var(--text-muted); }
+.memory-change-edit { border-left-color: var(--accent-line); }
+.memory-change-mark { display: inline-block; width: 1.2em; font-weight: 600; }
+.memory-proposal-notes { font-size: var(--fs-xs); color: var(--text-muted); }
+.memory-proposal-note-list { margin: 4px 0 0; padding-left: 18px; }
+.memory-proposal-warn { margin: 0; color: var(--warn-text); font-size: var(--fs-xs); }
+.memory-proposal-actions { justify-content: flex-start; }
+.memory-review-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 4px 0; border-bottom: 1px solid var(--border-soft); }
+.memory-review-name { font-weight: 600; min-width: 10em; }
+.memory-review-preview { margin: 4px 0 0; max-height: 30vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-xs); }
+/* 대화 내용 검색 */
+.log-search { display: flex; align-items: center; gap: 6px; flex: 1; justify-content: center; }
+.log-search-count { font-size: var(--fs-xs); color: var(--accent); font-variant-numeric: tabular-nums; }
+.log-search-empty { margin: 12px 0; font-size: var(--fs-sm); }
+.log-search-option { white-space: nowrap; }
+/* 대화 내용 검색 일치 기록: 왼쪽 띠, ↑↓ 로 고른 결과는 테두리까지 */
+.event-search-hit { box-shadow: inset 3px 0 0 var(--accent); }
+.event-search-current { outline: 1px solid var(--accent); outline-offset: -1px; background: color-mix(in srgb, var(--color-info) 8%, transparent); }
+/* 새 작업 실행 설정 요약 (항목은 Astryx Token) */
+.run-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0; font-size: var(--fs-sm); }
+.run-summary-label { margin-right: 2px; color: var(--text-dim); }
+/* 실행에 필요한 CLI 점검 실패 경고 (실행 버튼 근처, 상자는 Astryx Banner): CLI 마다 한 줄 */
+.cli-warning-line { display: block; }
+/* 통계 범위 필터 */
+.stats-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; }
+.stats-filters .form-hint { font-size: var(--fs-xs); }
+/* 사이드바 빠른 필터 */
+.quick-filters { display: flex; gap: 4px; }
+.quick-filters > * { flex: 1; }
+/* 사이드바 검색 결과 없음 안내 (Astryx EmptyState) */
+.sidebar-no-results { margin: 12px 4px; }
+.turn-usage { margin: -2px 0 6px; padding-left: 4px; font-size: var(--fs-2xs); color: var(--text-dim); text-align: right; }
+/* 지난 허브 대화는 세로 스크롤만: 가로로 넘치는 글자는 모두 아래로 줄바꿈 */
+.session-hub, .session-hub .event-log { overflow-x: hidden; }
+.session-hub .event-text { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.session-hub .markdown, .session-hub .markdown p, .session-hub .markdown li { overflow-wrap: anywhere; }
+.session-hub .markdown code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.session-hub .code-block pre { white-space: pre-wrap; overflow-x: hidden; overflow-wrap: anywhere; }
+.session-hub .markdown-table-wrap { overflow-x: hidden; }
+.session-hub .markdown table { width: 100%; table-layout: fixed; }
+.session-hub .markdown th, .session-hub .markdown td { overflow-wrap: anywhere; }
+.session-hub .tool-group-toggle, .session-hub .run-status-activity, .session-hub .session-meta, .session-hub .title-row h2 { white-space: normal; overflow-wrap: anywhere; }
+.session-hub .queued-message pre, .session-hub .failure-cause { overflow-wrap: anywhere; }
+/* AI 끼리 주고받은 메시지는 눈에 띄게 */
+.event-relay { margin: 4px 0; padding: 8px 10px; border: none; border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; background: color-mix(in srgb, var(--color-info) 10%, transparent); }
+.event-relay-review { border-left-color: var(--warn-text); background: color-mix(in srgb, var(--color-warning) 8%, transparent); }
+.event-relay .event-kind { color: var(--accent); font-weight: 600; }
+.event-relay-review .event-kind { color: var(--warn-text); }
+.event-relay .event-text { color: var(--text); }
+.event-pending { align-items: center; }
+.event-pending-text { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--accent); }
+
+.form-hint { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
+
+.target-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  font-size: var(--fs-sm);
+}
+.target-panel h4 { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
+.target-input-row { display: flex; align-items: center; gap: 6px; }
+.target-input-row > .target-input { flex: 1; }
+
+/* 구역·분류 머리글 (Sidebar.jsx): 접기 단추(Astryx Button, GroupToggle) + 개수 글자 + 오른쪽 단추 묶음(모두 완료 처리·분야 선택). 좁으면 단추 묶음이 다음 줄로 */
+.session-group h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: var(--fs-sm); font-weight: normal; color: var(--text-muted); margin: 8px 4px 2px; }
+.group-toggle-button { min-width: 0; }
+.group-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.count { color: var(--text-dim); }
+.group-toggle { padding: 0; background: transparent; border: none; color: inherit; font: inherit; cursor: pointer; }
+
+.session-row { display: flex; align-items: flex-start; gap: 2px; }
+.session-row .session-item { flex: 1; min-width: 0; }
+
+.session-item {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 4px;
+  background: transparent;
+  border-color: transparent;
+}
+.session-item:hover { background: var(--surface-hover); }
+.session-item.selected { background: var(--surface-3); border-color: var(--accent-line); }
+
+.session-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 사이드바 행 제목 앞 표시 (Astryx StatusDot·Badge): 간격만 */
+.session-unseen, .hub-badge { margin-right: 6px; vertical-align: middle; }
+.session-title > .pin-mark > .icon { vertical-align: -2px; }
+
+.event-stage .event-text { color: var(--color-text-purple); }
+.session-meta { font-size: var(--fs-sm); color: var(--text-muted); }
+/* 로그 미니맵: 스크롤바 옆 색 점 (도구 회색 · 체크리스트 초록 · 질문 노랑 · 오류 빨강) */
+.log-minimap { position: absolute; width: 8px; pointer-events: none; z-index: 2; }
+.log-minimap-view { position: absolute; left: 0; right: 0; background: color-mix(in srgb, var(--color-info) 12%, transparent); border-radius: 2px; }
+.log-minimap-dot { position: absolute; left: 1px; width: 6px; height: 3px; margin-top: -1px; border-radius: 1px; pointer-events: auto; cursor: pointer; }
+.log-minimap-dot:hover { transform: scaleX(1.6); }
+.log-minimap-tool { background: var(--text-faint); }
+.log-minimap-checklist { background: var(--status-completed); }
+.log-minimap-question { background: var(--warn-text); height: 4px; }
+.log-minimap-error { background: var(--status-failed); height: 4px; }
+
+.status { margin-right: 6px; font-weight: 600; }
+/* 작업 상태 색 변수(--status-*)는 파일 맨 위 디자인 토큰에 있음 */
+.status-running { color: var(--status-running); }
+.status-completed { color: var(--status-completed); }
+.status-failed { color: var(--status-failed); }
+.status-stopped { color: var(--status-stopped); }
+.status-queued, .status-preparing { color: var(--status-pending); }
+.status-blocked { color: var(--status-failed); }
+.status-waiting { color: var(--status-waiting); }
+
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.new-session-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+}
+
+.option-row { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.form-submit-row { display: flex; align-items: center; gap: 12px; }
+
+.readiness { margin: 0; font-size: var(--fs-sm); }
+.readiness-note { color: var(--text-dim); }
+/* 시작 준비 목록 (NewSessionForm.jsx Readiness, 상자는 Astryx Banner) */
+.readiness-steps { margin: 4px 0 0; padding-left: 20px; }
+.readiness-steps > li.done { color: var(--status-completed); }
+
+.project-paths { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); }
+.project-paths-empty { margin: 0; color: var(--text-dim); }
+/* 등록한 경로 행: 경로 이름은 허브 단추(왼쪽 정렬·고정폭), 기본 지정·삭제는 Astryx ToggleButton·Button */
+.project-path-row { display: flex; align-items: center; gap: 6px; }
+.project-path-row > .project-path-name { flex: 1; min-width: 0; padding: 3px 8px; font-size: var(--fs-sm); text-align: left; font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-path-row.selected > .project-path-name { border-color: var(--accent-line); }
+
+.session-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+
+.session-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.session-header-main { flex: 1; min-width: 0; }
+
+.session-actions { display: flex; gap: 6px; flex-shrink: 0; }
+/* 제목 수정 칸(Astryx TextInput, 폭 100%) */
+.title-edit { margin-bottom: 4px; }
+
+/* 진행 중 상태 바 */
+.run-status { padding: 8px 20px; border-bottom: 1px solid var(--border-soft); background: color-mix(in srgb, var(--color-info) 10%, transparent); font-size: var(--fs-sm); }
+.run-status-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+/* 움직임 원칙(조용한 라이브): 반복 애니메이션은 지금 하는 일 표시(이 잔물결)와 목록의 실행 중 점 두 가지만 */
+.run-status-pulse { width: 9px; height: 9px; flex-shrink: 0; border-radius: 50%; background: var(--accent); animation: live-ring 2s ease-out infinite; }
+.event-pending .run-status-pulse { animation: none; }
+@keyframes live-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .run-status-pulse { animation: none; } }
+.run-status-activity { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.run-status-times { margin-left: 19px; font-size: var(--fs-xs); color: var(--text-dim); }
+.run-status-warning { margin: 6px 0 0 19px; font-size: var(--fs-sm); color: var(--warn-text); }
+
+/* 확인 대기·실패·완료 처리 안내 (Astryx Banner, SessionView·RunInterventions·TaskAutomationCards).
+   작업 화면 세로 흐름에 바로 놓이는 것은 session-banner 로 좌우 여백, 주의 칸 안의 것은 칸이 여백을 줌 */
+.session-banner { flex-shrink: 0; margin: 6px 20px 0; }
+.banner-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.banner-actions-bottom { align-items: flex-end; }
+.failure-cause { max-height: 96px; overflow-y: auto; margin: 0 0 8px; padding: 6px 8px; border-radius: 6px; background: var(--surface-code); color: var(--status-failed); font-family: var(--mono); font-size: var(--fs-xs); white-space: pre-wrap; word-break: break-word; }
+/* 실패 원클릭 진단 · 헛돌기 경고 · 비용 상한 (RunInterventions.jsx) */
+.failure-diagnosis { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: var(--surface-2); font-size: var(--fs-sm); }
+.failure-diagnosis p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.out-of-scope-warning { margin: 4px 0 6px; }
+.out-of-scope-files { margin: 0; padding-left: 16px; font-family: var(--mono); font-size: var(--fs-xs); overflow-wrap: anywhere; }
+
+/* 결과 요약 카드: 로그 밖 상단에 고정, 길면 카드 안에서 스크롤 */
+.summary-card { --summary-bg: color-mix(in srgb, var(--color-success) 6%, var(--surface-card)); flex-shrink: 0; max-height: var(--summary-max-h, 45vh); overflow-y: auto; overscroll-behavior: contain; margin: 10px 20px 0; padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--color-success) 30%, var(--surface-card)); border-radius: 8px; background: var(--summary-bg); }
+.summary-card.summary-card-wide { position: fixed; inset: 3vh 3vw; z-index: 25; max-height: none; margin: 0; padding: 14px 20px; box-shadow: 0 0 0 100vmax var(--color-overlay); }
+.summary-card-wide .summary-header { position: sticky; top: -14px; margin: -14px -20px 0; padding: 14px 20px 8px; background: inherit; }
+.summary-card-wide .summary-body { max-width: 960px; margin: 0 auto; }
+.summary-card-error { --summary-bg: color-mix(in srgb, var(--color-error) 6%, var(--surface-card)); border-color: color-mix(in srgb, var(--color-error) 40%, var(--surface-card)); }
+.summary-header { display: flex; align-items: center; gap: 10px; }
+.summary-result { margin-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border-soft); }
+/* 작업 기록 보기 단추(Astryx Button)를 감싸는 요소 */
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-3);
+  box-shadow: var(--shadow-float);
+  font-size: var(--fs-sm);
+}
+
+.dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+/* CLI 업데이트 안내 (UpdateNotice.jsx, Astryx Dialog 본문) */
+.update-list { margin: 8px 0; padding-left: 18px; }
+.update-list li + li { margin-top: 8px; }
+.update-command { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.update-command code { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* Alt+P 명령 팔레트: 화면 위쪽에 뜨는 검색 목록 (CommandPalette.jsx, 창 틀·검색칸은 Astryx Dialog·TextInput) */
+.palette-list { max-height: 50vh; margin: 0; padding: 4px 0; overflow-y: auto; list-style: none; }
+.palette-item { display: flex; align-items: center; gap: 10px; padding: 7px 14px; font-size: var(--fs-sm); cursor: pointer; }
+.palette-item[aria-selected="true"] { background: var(--surface-3); }
+.palette-kind { flex-shrink: 0; width: 56px; font-size: var(--fs-xs); color: var(--text-dim); }
+.palette-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.palette-shortcut { flex-shrink: 0; padding: 1px 6px; border: 1px solid var(--border); border-radius: 4px; font-size: var(--fs-xs); color: var(--text-muted); }
+.palette-shortcut-custom { border-color: var(--accent-line); color: var(--color-text-info); }
+.palette-footer { margin: 0; padding: 6px 14px; font-size: var(--fs-xs); color: var(--text-dim); }
+.palette-empty { padding: 12px 14px; font-size: var(--fs-sm); color: var(--text-dim); }
+
+/* ? 단축키 도움말: 키 이름 열과 설명 열 */
+.shortcut-help h4 { margin: 4px 0 6px; font-size: var(--fs-sm); color: var(--text-muted); }
+.shortcut-help dl { display: flex; flex-direction: column; gap: 5px; margin: 0; }
+.shortcut-help dl > div { display: grid; grid-template-columns: minmax(130px, 220px) 1fr; gap: 12px; align-items: baseline; }
+.shortcut-help dt { margin: 0; }
+.shortcut-help dd { margin: 0; font-size: var(--fs-sm); color: var(--text); }
+
+.event-log-wrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+/* 로그 스크롤 영역 밖(위)에 고정된 툴바 */
+.event-log-toolbar { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 20px; border-bottom: 1px solid var(--surface-hover); font-size: var(--fs-sm); color: var(--text-dim); }
+.event-log { flex: 1; overflow-y: auto; padding: 8px 20px 12px; }
+/* 새 메시지·최신 내용 단추(Astryx Button, 그림자는 elevation)를 로그 아래 가운데에 띄우는 감싸개 */
+.new-messages-button {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.tool-group { border-bottom: 1px solid var(--surface-hover); }
+.tool-group-toggle { width: 100%; padding: 6px 0; text-align: left; font-size: var(--fs-sm); color: var(--text-dim); background: transparent; border: none; }
+.tool-group-toggle:hover:not(:disabled) { color: var(--text-muted); }
+.tool-group-toggle:disabled { opacity: 1; }
+.tool-group-errors { color: var(--status-failed); }
+.tool-group .event { padding-left: 16px; }
+.tool-group-failures { margin: 0 0 6px; padding-left: 16px; list-style: none; font-family: var(--mono); font-size: var(--fs-xs); color: var(--status-failed); }
+.tool-group-failures li { overflow-wrap: anywhere; }
+/* 프롬프트 주입 의심 (shared/prompt-injection.js) */
+.tool-group-injection, .tool-group-injections { color: var(--warn-text); }
+.event-injection { margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--warn-text); background: color-mix(in srgb, var(--color-warning) 8%, transparent); color: var(--text-muted); font-size: var(--fs-xs); }
+.event-injection ul { margin: 4px 0 0; padding-left: 16px; }
+.event-injection code { overflow-wrap: anywhere; white-space: pre-wrap; }
+
+.file-status { min-width: 48px; font-family: inherit; color: var(--status-stopped); }
+.file-status-A, .file-status-W { color: var(--status-completed); }
+.file-status-D { color: var(--status-failed); }
+.diff-view { max-height: 420px; overflow: auto; margin: 4px 0 8px; padding: 8px; background: var(--surface-code); border-radius: 6px; font-family: var(--mono); font-size: var(--fs-xs); line-height: 1.45; }
+.error-inline { margin: 4px 0; color: var(--status-failed); font-size: var(--fs-sm); }
+
+/* 대기 중인 지시 줄: 단추·자동 전송 칸은 Astryx (SessionView.jsx) */
+.queued-message { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 20px; border-top: 1px solid var(--border-soft); background: var(--surface-2); font-size: var(--fs-sm); }
+.queued-label { flex-shrink: 0; color: var(--accent); }
+.queued-message pre { flex: 1; min-width: 160px; margin: 0; white-space: pre-wrap; word-break: break-word; font-family: inherit; max-height: 80px; overflow-y: auto; }
+
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown p, .markdown ul, .markdown ol, .markdown blockquote { margin: 0 0 8px; }
+.markdown ul, .markdown ol { padding-left: 22px; }
+.markdown h3, .markdown h4, .markdown h5, .markdown h6 { margin: 12px 0 6px; font-size: var(--fs-md); }
+.markdown h3 { font-size: var(--fs-lg); }
+.markdown code { padding: 1px 5px; border-radius: 4px; background: var(--surface-3); font-family: var(--mono); font-size: var(--fs-sm); }
+.markdown blockquote { padding-left: 10px; border-left: 3px solid var(--border); color: var(--text-muted); }
+.markdown hr { border: none; border-top: 1px solid var(--border-soft); margin: 10px 0; }
+.markdown a { color: var(--accent); }
+.markdown-table-wrap { overflow-x: auto; margin: 0 0 8px; }
+.markdown table { border-collapse: collapse; font-size: var(--fs-sm); }
+.markdown th, .markdown td { padding: 4px 10px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+.markdown th { background: var(--surface-hover); }
+.code-block { margin: 0 0 8px; border: 1px solid var(--border-soft); border-radius: 6px; overflow: hidden; }
+/* 머리줄 단추(펼치기·복사)는 Astryx Button sm(28px)이라 위아래 여백 없이 */
+.code-block-header { display: flex; justify-content: space-between; align-items: center; gap: 2px; padding: 0 2px 0 8px; background: var(--surface-hover); font-size: var(--fs-xs); color: var(--text-dim); }
+.code-block-header > span { margin-right: auto; }
+.code-block pre { margin: 0; padding: 8px 10px; overflow-x: auto; background: var(--surface-code); }
+.code-block code { padding: 0; background: none; }
+/* mermaid 블록 그림 (markdown.jsx MermaidDiagram) */
+.mermaid-diagram { position: relative; background: var(--surface-code); }
+.mermaid-scroll { padding: 10px; overflow: auto; text-align: center; }
+.mermaid-svg { display: inline-block; }
+.mermaid-expand { position: absolute; top: 6px; right: 6px; z-index: 1; }
+.mermaid-dialog-content { display: flex; flex-direction: column; min-height: 0; }
+.mermaid-dialog-box { flex: 1; min-height: 0; overflow: auto; padding: 16px; text-align: center; background: var(--surface-code); }
+.mermaid-svg-fit { display: block; width: 100%; height: 100%; }
+.code-block .mermaid-status { margin: 0; padding: 6px 10px; font-size: var(--fs-xs); color: var(--text-dim); }
+
+.event { display: flex; gap: 12px; padding: var(--event-pad) 0; border-bottom: 1px solid var(--surface-hover); }
+.event-from-peer .event-kind { color: var(--color-text-purple); }
+.event-kind { display: flex; flex-direction: column; width: 96px; flex-shrink: 0; font-size: var(--fs-sm); color: var(--text-dim); padding-top: 2px; }
+.event-time { font-size: var(--fs-2xs); color: var(--text-faint); }
+.event-text .markdown { white-space: normal; }
+.event-text { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: var(--fs-md); line-height: 1.6; }
+.event-text-clamped .event-text-body { max-height: 14em; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent); mask-image: linear-gradient(to bottom, #000 65%, transparent); }
+.event-more { display: block; margin-top: 2px; font-size: var(--fs-xs); white-space: normal; }
+.event-tool .event-text, .event-tool_result .event-text { font-family: var(--mono); font-size: var(--fs-sm); }
+.event-user .event-text { color: var(--warn-text); }
+.event-tool .event-text, .event-tool_result .event-text { color: var(--text-muted); }
+.event-result .event-text { color: var(--status-completed); }
+.event-error .event-text, .event-is-error .event-text { color: var(--status-failed); }
+
+.message-form { display: flex; align-items: flex-start; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border-soft); }
+.message-input { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.message-input textarea { width: 100%; resize: vertical; }
+
+/* 첨부파일 (attachments.jsx, 첨부 단추는 Astryx Button·칩은 Astryx Token) */
+.attachment-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: -4px; font-size: var(--fs-sm); }
+.attachment-bar-compact { margin-top: 0; }
+.attachment-actions { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* 작업 화면 입력창: 다음 지시에 쓸 모델·effort (SessionView NextModelPicks) */
+.next-model-pick { display: inline-flex; align-items: center; gap: 4px; }
+.next-model-name { font-size: var(--font-size-xs, 12px); color: var(--text-muted); }
+.attachment-size { color: var(--text-dim); }
+
+/* 새 작업: 템플릿·내 프롬프트·고급 옵션 */
+.prompt-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: -4px; }
+.mode-guide-project { color: var(--status-completed); }
+.advanced-options { font-size: var(--fs-sm); }
+.advanced-active { color: var(--warn-text); }
+.advanced-grid { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--border-soft); border-radius: 8px; }
+
+/* 세션 화면: 대기 요청 (작업 공간 브랜치 표시는 Astryx Badge) */
+.pending-request { flex-shrink: 0; max-height: 30vh; overflow-y: auto; margin: 10px 20px 0; padding: 10px 14px; border: 1px dashed var(--accent-line); border-radius: 8px; font-size: var(--fs-sm); }
+.pending-request h4 { margin: 0 0 6px; font-size: var(--fs-sm); color: var(--accent); }
+
+/* Diff 뷰어 (전체 화면, DiffViewer.jsx: 창 틀·머리줄은 Astryx Dialog·DialogHeader) */
+.diff-viewer-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.diff-viewer-main { display: flex; flex-direction: column; }
+.diff-viewer-keys { font-size: var(--fs-xs); color: var(--text-faint); }
+.diff-viewer-empty { padding: 20px; }
+.diff-viewer-body { flex: 1; min-height: 0; display: flex; }
+.diff-file-list { width: 320px; flex-shrink: 0; overflow-y: auto; padding: 8px; border-right: 1px solid var(--border-soft); }
+.diff-file { display: flex; align-items: center; gap: 6px; width: 100%; padding: 4px 6px; margin-bottom: 2px; text-align: left; font-size: var(--fs-sm); background: transparent; border-color: transparent; }
+.diff-file:hover { background: var(--surface-hover); }
+.diff-file.selected { background: var(--surface-3); border-color: var(--accent-line); }
+.diff-file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); }
+.diff-file-dir { color: var(--text-faint); font-size: var(--fs-xs); }
+.diff-viewer-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.diff-viewer-path { padding: 6px 12px; border-bottom: 1px solid var(--surface-hover); font-family: var(--mono); font-size: var(--fs-sm); color: var(--text-muted); }
+.line-stats { display: inline-flex; gap: 6px; flex-shrink: 0; font-family: var(--mono); font-size: var(--fs-xs); }
+.line-added { color: var(--status-completed); }
+.line-removed { color: var(--status-failed); }
+
+/* 사이드바 맨 위 프로젝트 탭 (Astryx TabList, Sidebar.jsx): 탭이 많으면 TabList 가 가로 스크롤, 오른쪽 끝 프로젝트 설정 */
+/* 사이드바 프로젝트 목록 (Sidebar.jsx projectTree): 프로젝트 = 부모 행, 펼친 프로젝트의 작업 = 하위 작업처럼 왼쪽 세로선 + 들여쓰기 */
+.project-tree { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+.project-head { display: flex; align-items: center; gap: 2px; min-width: 0; border-radius: var(--radius-inner); }
+.project-head:hover, .project-node.current > .project-head { background: var(--surface-2); }
+.project-head > .project-item { display: flex; flex: 1 1 auto; align-items: center; gap: 6px; min-width: 0; height: var(--row-h); padding: 0 6px; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--fs-sm); font-weight: 600; text-align: left; cursor: pointer; }
+.project-head > .project-item > .project-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-head > .project-item > .count { font-weight: normal; font-variant-numeric: tabular-nums; }
+.project-head > .project-item > .count-running, .project-head > .project-item > .count-review { margin-left: 0; font-weight: normal; }
+.project-head > :not(.project-item) { flex-shrink: 0; }
+.project-children { margin: 2px 0 6px 12px; padding-left: 6px; border-left: 1px solid var(--border); }
+
+/* MD 뷰어 (MdViewerPage.jsx): 왼쪽 드롭 목록 + 오른쪽 미리보기 */
+.md-viewer-page { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(220px, 300px) 1fr; }
+.md-viewer-page.is-dragging { outline: 2px dashed var(--accent); outline-offset: -6px; }
+.md-viewer-list { display: flex; flex-direction: column; gap: 8px; padding: 24px 12px 24px 24px; border-right: 1px solid var(--border-soft); overflow-y: auto; }
+.md-viewer-drop { padding: 16px 8px; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--text-muted); font-size: var(--fs-sm); text-align: center; }
+.md-viewer-page.is-dragging .md-viewer-drop { border-color: var(--accent); color: var(--text); }
+.md-viewer-files { list-style: none; margin: 0; padding: 0; }
+.md-viewer-files > li { display: flex; align-items: center; gap: 2px; border-radius: var(--radius); }
+.md-viewer-files > li.is-selected { background: var(--surface-hover); }
+.md-viewer-item { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.md-viewer-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md-viewer-time { flex-shrink: 0; color: var(--text-muted); font-size: var(--fs-xs); }
+.md-viewer-preview { min-width: 0; overflow-y: auto; padding: 24px; }
+.md-viewer-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+.md-viewer-title { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; }
+
+/* 통계·설정 */
+.stats-page { flex: 1; overflow-y: auto; padding: 24px; }
+.stats-section { margin-top: 20px; }
+.stats-section h3 { margin: 0 0 8px; font-size: var(--fs-md); }
+.stats-table { border-collapse: collapse; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.stats-table th, .stats-table td { padding: 5px 12px; border-bottom: 1px solid var(--border-soft); text-align: right; }
+.stats-table th:first-child, .stats-table td:first-child { text-align: left; }
+.stats-table th { color: var(--text-muted); font-weight: 600; }
+/* 통계 화면 표(StatsPage.jsx, Astryx Table)를 감싸는 칸: 표 아래 여백, 숫자 고정폭(상속) */
+.stats-table-wrap { margin: 0 0 8px; font-variant-numeric: tabular-nums; }
+.stats-failure { color: var(--status-failed); }
+/* 통계 맨 위: 오늘 쓴 비용(크게) + 한도 사용률 */
+.stats-today { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(260px, 1fr); gap: 16px 28px; margin-top: 12px; padding: 18px 22px; border: 1px solid var(--border-soft); border-radius: 10px; background: var(--surface-card); }
+.stats-today-main { display: flex; flex-direction: column; gap: 6px; }
+.stats-today-split { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--fs-md); color: var(--text); font-variant-numeric: tabular-nums; }
+.stats-today-limits { display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+.stats-today-limits .usage-detail-row { grid-template-columns: 40px 1fr 44px auto; font-size: var(--fs-sm); }
+.stats-today-limits .usage-detail-percent { font-size: var(--fs-md); font-weight: 600; }
+.stats-dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; }
+.stats-dot-claude, .stats-day-claude { background: var(--color-icon-orange); }
+.stats-dot-codex, .stats-day-codex { background: var(--color-icon-blue); }
+/* 최근 7일 막대 (아래 Claude, 위 Codex) */
+.stats-days { display: grid; grid-template-columns: repeat(7, minmax(56px, 1fr)); gap: 8px; max-width: 640px; }
+.stats-day { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: var(--fs-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.stats-day-bar { display: flex; flex-direction: column; justify-content: flex-end; width: 28px; height: 110px; border-radius: 4px 4px 0 0; background: var(--color-background-gray); overflow: hidden; }
+.stats-day.today { color: var(--text); font-weight: 600; }
+.stats-day.today .stats-day-bar { outline: 1px solid var(--accent-line); }
+.stats-section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.stats-section-head h3 { margin: 0 8px 0 0; }
+/* 더 볼 항목 고르기 (단추는 Astryx ToggleButton) */
+.stats-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--border-soft); }
+@media (max-width: 720px) { .stats-today { grid-template-columns: 1fr; } }
+.saved-prompt-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.saved-prompt-preview { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); color: var(--text-dim); }
+
+.error { color: var(--status-failed); margin: 0 20px 8px; }
+.new-session-form .error { margin: 0; }
+
+/* 오른쪽 작업 패널 (프로젝트 선택 시): 탭 · 변경 파일 · 프로젝트 정보 */
+.main-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.main-pane[hidden] { display: none; }
+.work-panel { width: var(--work-panel-width, 320px); flex-shrink: 0; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--border-soft); background: var(--surface-panel); }
+/* 패널 폭에 따라 탭 이름을 줄임 (접힌 막대는 폭이 내용에 달려 있어 제외) */
+.work-panel:not(.work-panel-collapsed) { container: workpanel / inline-size; }
+.work-panel-collapsed { width: auto; padding: 12px 6px; }
+/* 사이드바·작업 패널 폭 조절 손잡이 (넓은 화면만) */
+.resize-handle { flex-shrink: 0; width: 5px; margin: 0 -2px; z-index: 5; cursor: col-resize; background: transparent; }
+.resize-handle:hover, .resize-handle:focus-visible, .resize-handle.dragging { background: var(--accent-line); outline: none; }
+.work-panel-toggle { margin-left: auto; margin-bottom: 4px; }
+.work-panel-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 8px; background: var(--surface-1); }
+
+/* 항상 보이는 작업 요약 */
+
+/* 빈 상태·오류·불러오는 중 */
+/* 빈 상태 = Astryx EmptyState (PanelParts EmptyState), 오류 = Astryx Banner, 뼈대 = Astryx Skeleton */
+.panel-empty-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--surface-3); color: var(--text-dim); font-size: var(--fs-md); }
+.panel-error { margin: 8px 0; }
+/* 설정 `글 양: 간결` — 보조 설명을 숨김 (오류 메시지는 Banner 라 유지) */
+.density-compact .verbose-only,
+.density-compact .panel-empty .astryx-empty-state-description { display: none; }
+.panel-skeleton { display: flex; flex-direction: column; gap: 10px; padding: 14px 0; }
+.partial-picker-loading, .blame-loading { display: flex; align-items: center; gap: 6px; }
+
+/* 변경 파일 탭: 검색·정렬·묶기, 파일 행, 폴더 묶음 머리줄 */
+.wp-refresh-note { margin: -2px 0 6px; font-size: var(--fs-xs); }
+.wp-file-tools { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+.wp-file-tools-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: var(--fs-xs); }
+.wp-group-head { position: sticky; top: 38px; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 4px; margin-top: 6px; font-family: var(--mono); font-size: var(--fs-2xs); color: var(--text-dim); background: var(--surface-1); border-bottom: 1px solid var(--border-soft); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.wp-file { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; padding: 3px 4px; margin-bottom: 2px; border: 1px solid transparent; border-radius: 6px; }
+.wp-file:hover { background: var(--surface-hover); }
+.wp-file.selected { background: var(--surface-3); border-color: var(--accent-line); }
+.wp-file.fresh { box-shadow: inset 3px 0 0 var(--accent); }
+.wp-file-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 2px 4px; text-align: left; background: transparent; border-color: transparent; }
+.wp-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: var(--fs-sm); }
+.wp-file-dir { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-faint); font-size: var(--fs-2xs); font-family: var(--mono); }
+.wp-file-new { margin-left: 6px; }
+.wp-file-side { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding-left: 28px; font-size: var(--fs-xs); }
+.wp-file-side:empty { display: none; }
+.wp-change-bar { display: inline-flex; width: 56px; height: 4px; border-radius: 2px; background: var(--border-soft); overflow: hidden; }
+.wp-change-bar .added { background: var(--status-completed); }
+.wp-change-bar .removed { background: var(--status-failed); }
+
+/* 체크리스트 탭 도구줄, 파일 링크 */
+.checklist-file-link { text-align: left; font-size: var(--fs-xs); overflow-wrap: anywhere; }
+.checklist-file-changed { color: var(--status-completed); font-size: var(--fs-2xs); white-space: nowrap; }
+
+/* 결과·검증 탭 */
+.panel-result { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; }
+.panel-result-full > summary { cursor: pointer; font-size: var(--fs-xs); color: var(--text-dim); }
+
+/* 같은 분야 탭 보완 */
+.review-points { margin-bottom: 6px; }
+.review-points-basis { margin: 4px 0 0; font-size: var(--fs-xs); }
+.work-panel-files { display: flex; flex-direction: column; }
+.diff-file-check { flex-shrink: 0; margin: 0 0 0 2px; }
+.commit-box { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; padding: 8px; border: 1px solid var(--border-soft); border-radius: 6px; }
+.commit-box-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.commit-box-actions { justify-content: flex-start; flex-wrap: wrap; }
+/* 줄 고르기 (WorkPanel PartialPicker): 바뀐 줄을 눌러 커밋 대상에 넣고 뺌. 이 작업 줄은 왼쪽 띠 */
+.partial-picker { flex-basis: 100%; min-width: 0; margin: 4px 0 2px; }
+.partial-picker-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-bottom: 4px; }
+.partial-hunk { margin-bottom: 6px; border: 1px solid var(--border-soft); border-radius: 4px; overflow: hidden; }
+.partial-hunk-head { display: flex; align-items: center; gap: 6px; padding: 2px 6px; background: var(--surface-1); }
+.partial-lines { max-height: 320px; overflow: auto; background: var(--surface-code); }
+.partial-line { display: block; width: 100%; min-width: max-content; box-sizing: border-box; margin: 0; padding: 0 6px 0 8px; border: 0; border-left: 3px solid transparent; border-radius: 0; background: transparent; color: var(--text-faint); font-family: var(--mono); font-size: var(--fs-xs); line-height: 1.5; text-align: left; white-space: pre; }
+button.partial-line { cursor: pointer; opacity: 0.45; }
+button.partial-line.picked { opacity: 1; }
+.partial-line.added { color: var(--status-completed); }
+.partial-line.removed { color: var(--status-failed); }
+.partial-line.added.picked { background: color-mix(in srgb, var(--status-completed) 14%, transparent); }
+.partial-line.removed.picked { background: color-mix(in srgb, var(--status-failed) 14%, transparent); }
+.partial-line.mine { border-left-color: var(--accent); }
+.commit-notice { margin: 0 0 6px; }
+.commit-history { margin-bottom: 6px; }
+.commit-history p { margin: 2px 0; }
+.work-panel-pre { display: block; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 240px; overflow-y: auto; padding: 6px 8px; margin-bottom: 8px; background: var(--surface-code); border-radius: 6px; font-size: var(--fs-xs); }
+
+/* 가운데 파일 변경 보기: 변경 의도 + 줄 번호 붙은 코드 보기 */
+.file-change-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.file-change-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--border-soft); }
+.file-change-path { flex: 1; min-width: 160px; font-family: var(--mono); font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-change-error { flex-shrink: 0; margin: 8px 16px 0; }
+.file-intent { flex-shrink: 0; max-height: 40vh; overflow-y: auto; padding: 8px 16px; border-bottom: 1px solid var(--border-soft); }
+.file-intent-body { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; font-size: var(--fs-sm); }
+.file-intent-mentions h5 { margin: 0 0 4px; font-size: var(--fs-sm); color: var(--text-muted); }
+.file-intent-note { padding: 8px 10px; border-left: 3px solid var(--accent-line); background: var(--surface-panel); border-radius: 4px; }
+.file-intent-meta { font-size: var(--fs-xs); color: var(--text-dim); margin-bottom: 4px; }
+.file-intent-request summary { cursor: pointer; font-size: var(--fs-xs); color: var(--text-dim); margin-top: 4px; }
+.code-view { flex: 1; min-height: 0; overflow: auto; background: var(--surface-code); font-family: var(--mono); font-size: var(--fs-xs); line-height: 1.5; }
+.code-view-empty { padding: 12px 16px; font-family: inherit; }
+.code-table { border-collapse: collapse; min-width: 100%; }
+.code-num { width: 1%; padding: 0 8px; text-align: right; color: var(--text-faint); user-select: none; white-space: nowrap; vertical-align: top; }
+.code-sign { width: 1%; padding: 0 4px; color: var(--text-faint); user-select: none; vertical-align: top; }
+.code-text { padding: 0 12px 0 4px; white-space: pre; }
+.code-view-wrap .code-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.code-add { background: var(--color-syntax-added); }
+.code-add .code-text, .code-add .code-sign { color: var(--color-text-success); }
+.code-remove { background: var(--color-syntax-removed); }
+.code-remove .code-text, .code-remove .code-sign { color: var(--color-text-error); }
+.code-hunk { background: color-mix(in srgb, var(--color-info) 8%, transparent); }
+.code-hunk .code-text { color: var(--accent); }
+
+/* 작업 분류: 같은 분야 탭 */
+/* 작업 화면 머리줄의 분야·목적 선택(Astryx Selector) */
+.classification-picker { display: inline-flex; align-items: center; gap: 4px; margin-right: 6px; vertical-align: middle; }
+.purpose-hint { margin-top: -4px; }
+
+/* 좁은 화면: 사이드바 폭 축소, 헤더 버튼 줄바꿈 */
+@media (max-width: 1000px) {
+  .sidebar:not(.sidebar-collapsed) { width: 260px; }
+  .work-panel:not(.work-panel-collapsed) { width: 260px; position: fixed; right: 0; z-index: 20; height: var(--vh); background: var(--surface-0); box-shadow: -4px 0 16px var(--color-shadow); }
+  .resize-handle { display: none; }
+  .session-header { flex-wrap: wrap; }
+  .summary-card { max-height: var(--summary-max-h, 35vh); }
+}
+@media (max-width: 700px) {
+  .layout:not(.sidebar-is-collapsed) .sidebar { position: fixed; z-index: 20; height: var(--vh); background: var(--surface-0); box-shadow: 4px 0 16px var(--color-shadow); }
+  .work-panel:not(.work-panel-collapsed) { position: fixed; right: 0; z-index: 20; height: var(--vh); background: var(--surface-0); box-shadow: -4px 0 16px var(--color-shadow); }
+  .new-session-form { padding: 16px; }
+  .event { flex-direction: column; gap: 2px; }
+  .event-kind { flex-direction: row; gap: 8px; width: auto; }
+}
+/* 프로젝트 분야 트리와 작업 흐름 */
+.category-branch { margin: 10px 0; }
+.category-branch > h3 { display: flex; align-items: center; gap: 4px; margin: 0; padding: 2px 4px; font-size: var(--fs-sm); font-weight: normal; }
+.category-leaf { margin-left: 12px; border-left: 1px solid var(--border); padding-left: 6px; }
+.task-workflow { padding: 10px 16px; border-bottom: 1px solid var(--border); }
+/* 진행 점선 (TaskWorkflow.jsx): 왼쪽 진행단계, 오른쪽 세부 체크리스트. 좁으면 아래로 내려감 */
+.progress-strip { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 28px; margin-bottom: 6px; }
+.stage-track { flex: 0 1 360px; min-width: 260px; }
+.progress-checklist { flex: 1 1 260px; min-width: 0; }
+.progress-track { display: flex; list-style: none; padding: 0; margin: 0; }
+.progress-track li { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+/* 앞 점과 잇는 선: 그 점에 도달했으면(지나옴·지금, 체크리스트는 완료) 초록 */
+.progress-track li + li::before { content: ''; position: absolute; top: 8px; right: 50%; left: -50%; height: 2px; background: var(--border); }
+.progress-track li.track-passed::before, .progress-track li.track-current::before, .progress-track li.checklist-done::before { background: var(--status-completed); }
+.track-dot { position: relative; z-index: 1; box-sizing: border-box; width: 12px; height: 12px; margin-top: 3px; border: 2px solid var(--cl, var(--text-faint)); border-radius: 50%; background: var(--surface-card); }
+.track-label { margin-top: 4px; font-size: var(--fs-2xs); color: var(--text-dim); white-space: nowrap; }
+.stage-track .track-passed { --cl: var(--status-completed); }
+.stage-track .track-passed .track-dot { background: var(--cl); }
+.stage-track .track-current { --cl: var(--accent); }
+.stage-track .track-current.track-paused { --cl: var(--status-stopped); }
+.stage-track .track-current.track-problem { --cl: var(--status-failed); }
+.stage-track .track-current.track-awaiting { --cl: var(--status-waiting); }
+.stage-track .track-current .track-dot { width: 16px; height: 16px; margin-top: 1px; background: var(--cl); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cl) 30%, transparent); }
+.stage-track .track-current .track-label { color: var(--cl); font-weight: 700; }
+/* 세부 체크리스트 점: 번호(완료는 ✓)가 든 버튼. 색은 위 .checklist-<상태> 의 --cl */
+.progress-row { display: flex; align-items: center; gap: 8px; }
+.progress-count { flex-shrink: 0; font-size: var(--fs-xs); color: var(--text-dim); }
+.checklist-track { flex: 1; min-width: 0; }
+.checklist-track .track-dot { width: 18px; height: 18px; margin-top: 0; padding: 0; display: grid; place-items: center; font-size: var(--fs-2xs); line-height: 1; color: var(--surface-0); background: var(--cl, var(--text-faint)); cursor: pointer; }
+.checklist-track li + li::before { top: 8px; }
+.checklist-track .checklist-pending .track-dot { color: var(--text-dim); background: var(--surface-card); }
+.checklist-track .track-dot.track-focus, .checklist-track .track-dot:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+.progress-caption { margin: 4px 0 0; font-size: var(--fs-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 설정의 작업 분야 편집: 대분류 카드 > 소분류 줄 > 접이식 세부 설정 */
+.category-group { margin-bottom: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-panel); }
+.category-group-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.category-group-name { flex: 1; min-width: 0; font-weight: 600; }
+.category-group-other { opacity: .8; }
+.category-group-other .category-group-head { margin-bottom: 0; }
+.category-count { font-size: var(--fs-xs); color: var(--text-dim); font-weight: 400; }
+.category-item { margin: 0 0 6px 14px; padding-left: 8px; border-left: 2px solid var(--border); }
+.category-item-main { display: flex; align-items: center; gap: 6px; }
+.category-item-main > .category-item-name { flex: 1; min-width: 0; }
+.category-detail { margin-top: 4px; font-size: var(--fs-sm); }
+.category-detail summary { cursor: pointer; color: var(--text-muted); }
+.category-add-item { margin: 2px 0 0 14px; }
+.category-add-group { margin: 12px 0; }
+.task-workflow { flex-shrink: 0; }
+.stage-running { color: var(--status-running); }
+.stage-running::before { content: '● '; animation: pulse 2.4s ease-in-out infinite; }
+.home-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+.home-header h2 { margin: 0 0 2px; font-size: var(--fs-xl); }
+.home-header .form-hint { margin: 0; }
+.home-scope { color: var(--text-dim); font-weight: 400; }
+.home-quick-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.home-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 16px; }
+.home-card { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--border-soft); border-radius: 8px; background: var(--surface-card); min-width: 0; }
+.home-card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.home-card-head h3 { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted); }
+.home-card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: var(--fs-xs); }
+.home-card-note { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); overflow-wrap: anywhere; }
+.home-figures { display: flex; gap: 6px; }
+.home-figure { flex: 1; display: flex; flex-direction: column; min-width: 0; color: var(--text-dim); font-size: var(--fs-xs); }
+.home-figure strong { font-size: var(--fs-xl); line-height: 1.2; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.home-figure.has strong { color: var(--text); }
+.home-figure.has.running strong { color: var(--status-running); }
+.home-figure.has.warn strong { color: var(--unseen); }
+.home-figure.has.problem strong { color: var(--status-failed); }
+.usage-detail-provider { display: flex; flex-direction: column; gap: 3px; }
+.usage-detail-name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: var(--fs-sm); }
+.usage-detail-name .usage-observed { font-size: var(--fs-2xs); }
+.usage-detail-row { display: grid; grid-template-columns: 36px 1fr 38px auto; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.usage-detail-percent { text-align: right; color: var(--text); }
+.usage-detail-reset { color: var(--text-dim); font-size: var(--fs-2xs); white-space: nowrap; }
+/* 홈 빈 상태(Astryx EmptyState) 테두리. 여백·글자는 부품 것 */
+.home-empty { border: 1px dashed var(--border); border-radius: 8px; }
+.home-detail h3 { display: flex; align-items: center; gap: 10px; }
+.home-detail-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-task-time { flex-shrink: 0; font-size: var(--fs-xs); color: var(--text-muted); font-weight: 400; }
+@media (prefers-reduced-motion: reduce) { .stage-running::before { animation: none; } }
+
+/* 작업 판단을 먼저, 비용·연결은 보조 영역으로 배치 */
+.home-support { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
+.home-support > h3 { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
+.session-attention { flex-shrink: 0; }
+.run-settings { padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
+.run-settings .run-summary { margin-top: 8px; }
+.run-settings-body:not([hidden]) { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
+.home-detail h3 { flex-wrap: wrap; }
+.home-detail { margin-top: 8px; padding: 12px; border: 1px solid var(--accent-line); border-radius: 8px; background: var(--surface-card); }
+.home-detail .task-checklist { margin: 0; padding: 0; border: 0; background: none; }
+.home-detail .checklist-items { max-height: none; overflow: visible; }
+.home-review-total { display: flex; align-items: baseline; gap: 6px; margin: 0; font-size: var(--fs-md); }
+.home-review-total strong { font-size: 30px; font-variant-numeric: tabular-nums; }
+
+.quick-task-form { padding: 18px; border: 1px solid color-mix(in srgb, var(--color-info) 25%, var(--surface-card)); border-radius: 10px; background: color-mix(in srgb, var(--color-info) 6%, var(--surface-card)); }
+.quick-task-form h3 { margin: 0; }
+.quick-task-form .form-submit-row { flex-wrap: wrap; }
+
+/* 좌측 패널 보강: 요약 줄·필터 칩·고정 구역·행 보조 정보·호버 버튼·우클릭 메뉴 */
+.sidebar-scroll { container-type: inline-size; container-name: sidebar; }
+/* 요약 줄 단추는 Astryx ToggleButton. 개수 글자색·0개 흐림만 여기서 */
+.sidebar-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.summary-count { font-weight: 600; font-variant-numeric: tabular-nums; }
+.summary-running .summary-count { color: var(--status-running); }
+.summary-attention .summary-count { color: var(--unseen); }
+.summary-queued .summary-count { color: var(--status-pending); }
+.summary-zero { opacity: 0.55; }
+.summary-zero .summary-count { color: inherit; }
+.sidebar-summary .filter-toggle { margin-left: auto; }
+.filter-panel { display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 1px solid var(--border-soft); border-radius: var(--radius-lg); background: var(--surface-card); }
+.filter-panel .filter-provider, .filter-panel .filter-category { flex: 1; }
+.filter-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: var(--fs-xs); }
+.filter-chips-count { margin-left: auto; color: var(--text-dim); }
+.sidebar-notice { margin: 0; padding: 3px 8px; border-radius: var(--radius); background: var(--color-warning-muted); font-size: var(--fs-xs); color: var(--warn-text); }
+.search-hit { padding: 0; border-radius: 2px; background: var(--color-warning-muted); color: inherit; }
+
+.tree-toolbar { display: flex; align-items: center; gap: 4px; margin: 10px 4px 0; font-size: var(--fs-xs); color: var(--text-dim); }
+.tree-toolbar > span { margin-right: auto; }
+/* 여러 작업 일괄 처리 (Sidebar BulkBar) */
+.bulk-bar { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; padding: 6px 8px; border: 1px solid var(--accent-line); border-radius: 6px; background: var(--surface-2); font-size: var(--fs-xs); }
+.bulk-bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.bulk-bar-exit { margin-left: auto; }
+.session-pick { flex: none; margin-right: 4px; color: var(--accent); }
+.session-item.picked { background: var(--surface-3); border-color: var(--accent); }
+/* 분야·목적별 사용량 분포 (StatsPage UsageShare) */
+.usage-share { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 8px 0; }
+.usage-share-pie { width: 160px; height: 160px; flex: none; }
+/* 원그래프 옆 표: Astryx Table 은 폭 100% 고정 배치라 감싸는 칸에 남은 폭을 줌 (좁으면 원그래프 아래로) */
+.usage-share > .stats-table-wrap { flex: 1 1 360px; min-width: 0; margin: 0; }
+.usage-share-pie path, .usage-share-pie circle { stroke: var(--surface-0); stroke-width: 1; }
+.usage-share-swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.quick-section { margin-bottom: 4px; padding-bottom: 2px; border-bottom: 1px solid var(--border-soft); }
+/* 머리글 글자는 Astryx 단추 색이라 구역 색은 개수에 줌 */
+.quick-section-running > h3 > .count { color: var(--status-running); }
+.quick-section-review > h3 > .count { color: var(--unseen); }
+.count-running, .count-review { margin-left: 6px; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.count-running { color: var(--status-running); }
+.count-review { color: var(--unseen); }
+/* 더 보기·기록 접기·하위 작업 펼치기 = Astryx Button ghost. 자리만 */
+.more-records { margin: 2px 4px 6px; }
+/* 하위 작업: 부모 행 아래 들여쓰고 왼쪽 세로줄로 묶음 */
+.subtask-list { margin: 0 0 3px 12px; padding-left: 5px; border-left: 1px solid var(--border); }
+.subtask-more { margin: 0 4px 4px 18px; }
+.subtask-more .count-running, .subtask-more .count-review { margin-left: 6px; }
+.subtask-mark { margin-right: 4px; color: var(--text-dim); }
+.session-subtasks { color: var(--text-muted); }
+
+/* 행: 상태 색 띠 · 보조 정보 · 호버 버튼 */
+.session-row { position: relative; }
+.session-item.tone-running { box-shadow: inset 3px 0 0 var(--status-running); }
+.session-item.tone-waiting { box-shadow: inset 3px 0 0 var(--status-waiting); }
+.session-item.tone-completed { box-shadow: inset 3px 0 0 var(--status-completed); }
+.session-item.tone-failed, .session-item.tone-blocked { box-shadow: inset 3px 0 0 var(--status-failed); }
+.session-item.tone-stopped { box-shadow: inset 3px 0 0 var(--status-stopped); }
+.session-item.tone-queued { box-shadow: inset 3px 0 0 var(--status-pending); }
+.session-item.tone-done { opacity: 0.7; }
+.session-item.tone-done:hover, .session-item.tone-done.selected, .session-item.tone-done:focus-visible { opacity: 1; }
+.session-where { max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-yellow); }
+.session-progress { color: var(--accent); }
+.session-progress-done { color: var(--status-completed); }
+.session-change-bar { display: inline-flex; flex-shrink: 0; width: 20px; height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
+.session-change-bar .added { background: var(--status-completed); }
+.session-change-bar .removed { background: var(--status-failed); }
+.project-tag { flex-shrink: 0; width: 15px; border: 1px solid hsl(var(--tag-hue) 45% 40%); border-radius: 4px; background: hsl(var(--tag-hue) 40% 20%); font-size: var(--fs-2xs); line-height: 13px; text-align: center; color: hsl(var(--tag-hue) 70% 75%); }
+/* 호버 단추 = Astryx IconButton(sm 28px). 행 높이 가운데에 띄우고 바탕으로 제목 끝을 가림. 우클릭 메뉴는 Astryx ContextMenu 라 CSS 없음 */
+.row-actions { position: absolute; top: 50%; right: 3px; z-index: 2; display: flex; gap: 2px; padding: 0 2px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); transform: translateY(-50%); opacity: 0; pointer-events: none; }
+.session-row:hover .row-actions, .session-row:has(:focus-visible) .row-actions { opacity: 1; pointer-events: auto; }
+/* 사이드바 폭에 따라 보조 정보를 줄임 (기본 폭에서는 변경량 막대·시각·AI 점만) */
+@container sidebar (max-width: 329px) { .session-progress { display: none; } }
+@container sidebar (max-width: 279px) { .session-where, .session-change-bar { display: none; } }
+@container sidebar (max-width: 229px) { .session-time, .project-tag { display: none; } }
+
+/* 홈 개선: 접근성 숨김 텍스트·알림 줄·검토 필터·진행 중 보조 줄·접이식 영역 */
+/* 알림 줄·안내·갱신 실패는 Astryx Banner, 검토 필터는 ToggleButton (0건은 흐리게) */
+.home-alerts, .home-notice { margin-top: 12px; }
+.home-sync-error { margin-top: 4px; }
+.home-review-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.home-filter-zero { opacity: 0.55; }
+.home-glossary { margin-top: 12px; font-size: var(--fs-sm); color: var(--text-muted); }
+.home-glossary summary { cursor: pointer; width: fit-content; }
+.home-glossary p { margin: 6px 0 0; }
+.home-more { margin-top: 6px; }
+.home-start-guide { margin-top: 16px; }
+.home-recent { margin-top: 16px; font-size: var(--fs-sm); color: var(--text-muted); }
+.home-recent summary { cursor: pointer; width: fit-content; }
+.home-recent-list { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 4px; }
+.home-recent-list li { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.home-recent-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.home-row-action { flex-shrink: 0; }
+.home-held-order { flex-shrink: 0; min-width: 1.6em; text-align: right; font-variant-numeric: tabular-nums; font-size: var(--fs-xs); color: var(--text-faint); }
+/* 보류 제목 단추(Astryx Button)를 감싸 남은 폭을 차지. 긴 제목은 단추 안에서 말줄임 */
+.home-held-title { flex: 1; min-width: 0; display: flex; }
+.home-held-list .home-task-time { flex-shrink: 0; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-figures { flex-wrap: wrap; }
+.home-figure { min-width: 72px; }
+.home-detail { max-height: min(60vh, 560px); overflow-y: auto; }
+
+/* 자동화 카드 (TaskAutomationCards.jsx, 상자는 Astryx Banner): 도구 승인 요청 · 계획 승인 */
+.permission-requests { display: flex; flex-direction: column; gap: 6px; }
+.permission-summary, .permission-input { max-height: 120px; overflow: auto; margin: 0 0 6px; padding: 6px 8px; border-radius: 6px; background: var(--surface-code); color: var(--warn-text); font-family: var(--mono); font-size: var(--fs-xs); white-space: pre-wrap; word-break: break-word; }
+.permission-details { margin-bottom: 6px; font-size: var(--fs-xs); }
+.permission-deny-reason { flex: 1; min-width: 180px; }
+.subtask-cost { font-size: var(--fs-xs); }
+/* 변경 파일 줄 코멘트 (DiffViewer.jsx) */
+.code-comment-button { all: unset; display: block; width: 100%; text-align: center; cursor: pointer; border-radius: 3px; }
+.code-comment-button:hover, .code-comment-button:focus-visible { background: var(--surface-3); outline: 1px solid var(--accent); }
+.code-comment .code-text { background: var(--surface-2); color: var(--text); font-family: inherit; white-space: pre-wrap; }
+.code-comment-edit .code-text { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; background: var(--surface-2); }
+.code-comment-edit textarea { flex: 1; min-width: 240px; font-family: inherit; }
+/* 작업 전으로 되돌리기 (WorkPanel.jsx RestoreBox) */
+.restore-box summary { cursor: pointer; }
+.restore-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: var(--fs-xs); }
+.restore-row > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.restore-points { margin: 4px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border-soft); }
+.restore-row-revert > span:first-child { color: var(--text-muted); font-style: italic; }
+
+/* 통계 섹션 상단 조절 줄·요약 (DiagnosticsSection.jsx·WorkSignalsSection.jsx) */
+.timeline-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 8px 0; font-size: var(--fs-sm); color: var(--text-muted); }
+.timeline-summary { margin: 6px 0 10px; font-size: var(--fs-sm); color: var(--text-muted); }
+
+/* 자리 비움 결정 카드 (AutomationSettings.jsx AwayDecisions) */
+.chip-button { padding: 1px 8px; border-radius: 12px; font-size: var(--fs-xs); color: var(--text-muted); }
+
+/* 토큰 행방 (TokenFlow.jsx, 작업 패널 결과 탭) */
+.token-list { margin: 0; padding-left: 18px; color: var(--text-muted); }
+.token-list b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* 실행 전 되묻기 (ClarifyPanel.jsx) */
+.clarify-panel { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; padding: 10px 12px; border: 1px solid var(--accent-line); border-radius: 8px; background: var(--surface-card); }
+.clarify-head { margin: 0; font-weight: 600; }
+/* 질문 한 묶음 = Astryx RadioList 의 Field 상자 (containerClassName) */
+.clarify-question { margin: 0; padding: 6px 10px; border: 1px solid var(--border-soft); border-radius: 6px; }
+.clarify-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+/* 실행 전 요청 쪼개기 미리보기 (SplitPanel.jsx) */
+.split-item { padding: 6px 10px; border: 1px solid var(--border-soft); border-radius: 6px; }
+.split-item-off { opacity: 0.5; }
+.split-item-head { display: flex; align-items: center; gap: 6px; }
+.split-title { flex: 1; min-width: 0; }
+.split-dep { margin: 2px 0 0 24px; }
+.split-prompt { width: 100%; margin-top: 6px; box-sizing: border-box; }
+
+/* 허브 자기 진단 (DiagnosticsSection.jsx, 통계 화면) */
+.diag-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+.diag-block { padding: 8px 12px; border: 1px solid var(--border-soft); border-radius: 8px; background: var(--surface-card); font-size: var(--fs-xs); }
+.diag-block h4 { margin: 0 0 6px; font-size: var(--fs-sm); }
+.diag-block .token-list + h4, .diag-block .form-hint + h4 { margin-top: 10px; }
+.diag-markdown { max-height: 360px; overflow: auto; white-space: pre-wrap; font-size: var(--fs-xs); }
+
+/* 작업 기준 blame (BlameView.jsx) */
+.blame-view { padding: 0 12px 12px; overflow: auto; }
+.blame-owners { list-style: none; margin: 6px 0 10px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.blame-owner { display: block; width: 100%; text-align: left; border-left: 4px solid var(--blame-color, var(--border)); padding: 4px 8px; font-size: var(--fs-xs); }
+.blame-owner.focused { outline: 1px solid var(--blame-color, var(--border)); }
+.blame-request { display: block; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.blame-table { border-collapse: collapse; width: 100%; font-size: var(--fs-xs); }
+.blame-table td { padding: 0 6px; vertical-align: top; }
+.blame-table tr { border-left: 4px solid var(--blame-color, transparent); }
+.blame-table tr.blame-none { --blame-color: transparent; }
+.blame-table tr.focused { background: var(--surface-3); }
+.blame-who { width: 180px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.blame-line-number { width: 1%; color: var(--text-faint); text-align: right; user-select: none; }
+.blame-code code { white-space: pre; font-family: var(--mono, monospace); }
+.blame-color-0 { --blame-color: var(--color-data-categorical-blue); } .blame-color-1 { --blame-color: var(--color-data-categorical-orange); } .blame-color-2 { --blame-color: var(--color-data-categorical-green); } .blame-color-3 { --blame-color: var(--color-data-categorical-pink); }
+.blame-color-4 { --blame-color: var(--color-data-categorical-purple); } .blame-color-5 { --blame-color: var(--color-data-categorical-cyan); } .blame-color-6 { --blame-color: var(--color-data-categorical-brown); } .blame-color-7 { --blame-color: var(--color-data-categorical-red); }
+
+
+/* ═════ 디자인 시스템 (2026-10-27, docs/guide/03-screens.md `디자인 시스템`) ═════ */
+/* 표면: 사이드바·레일은 한 단계 밝게, 카드는 그림자로 띄움 (클래식 테마는 --shadow-card 가 none) */
+.sidebar { background: var(--surface-side); }
+.summary-card, .home-card, .stats-today, .task-checklist, .diag-block, .home-detail, .quick-task-form { box-shadow: var(--shadow-card); }
+.session-time, .stats-table, .usage-detail-row { font-variant-numeric: tabular-nums; }
+kbd { padding: 0 4px; border: 1px solid var(--border); border-radius: 4px; font-family: var(--mono); font-size: var(--fs-2xs); color: var(--text-dim); }
+
+/* 아이콘 레일 (App.jsx nav.rail): 화면 이동·관리 기능, 작업 목록을 접어도 남음 */
+.rail { width: var(--rail-w); flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; overflow-y: auto; background: var(--surface-side); border-right: 1px solid var(--border-soft); }
+.rail-spacer { flex: 1; min-height: 8px; }
+/* 레일 단추 = Astryx IconButton (ui2.jsx RailButton). 모양은 Astryx 가 맡고, 여기서는 오른쪽 위 표시(Badge·StatusDot) 자리만 */
+.rail-item { position: relative; flex-shrink: 0; display: inline-flex; }
+.rail-mark { position: absolute; top: -3px; right: -5px; display: inline-flex; pointer-events: none; }
+
+/* 작업 목록 보기 전환 (Sidebar.jsx, Astryx SegmentedControl): 아래 여백만 */
+.list-view-switch { margin-bottom: 8px; }
+
+/* 상태 표현 규칙: 선택=배경만, 안 읽음=노랑 점, 실행=파랑 점(목록에서만 천천히 깜빡임), 문제=⚠ + 글자.
+   상태 띠는 실행·대기·문제만 남기고 끝남·대기열은 지움 */
+.session-item.selected { background: var(--surface-3); border-color: transparent; }
+.session-item.tone-completed, .session-item.tone-queued { box-shadow: none; }
+.wp-file.selected, .diff-file.selected { background: var(--surface-3); border-color: transparent; }
+
+/* 홈 진행 중 장부 (HomePage.jsx renderLedger): 열 정렬 행, ▸ 로 체크리스트 펼침 */
+.home-page { container: home / inline-size; }
+.ledger-head, .ledger-main { display: grid; grid-template-columns: 10px minmax(0, 1fr) minmax(0, 150px) 84px minmax(0, 220px) 44px 72px; align-items: center; gap: 10px; }
+.ledger-head { margin: 0 0 2px 32px; padding: 0 10px; font-size: var(--fs-2xs); color: var(--text-faint); }
+.ledger-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ledger-row { display: flex; align-items: stretch; gap: 4px; border-bottom: 1px solid var(--border-soft); }
+/* 펼침 단추는 Astryx IconButton sm(28px). 머리줄·펼친 내용의 왼쪽 여백 32px = 28px + 간격 4px */
+.ledger-expand { align-self: center; }
+.ledger-main { flex: 1; min-width: 0; padding: 7px 10px; border: 0; border-radius: var(--radius); background: transparent; text-align: left; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.ledger-main:hover { background: var(--surface-hover); }
+.ledger-item.open .ledger-main { background: var(--surface-3); }
+.ledger-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.ledger-where, .ledger-doing { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--fs-xs); }
+.ledger-doing strong { color: var(--text); font-weight: 600; }
+.ledger-age { color: var(--text-faint); }
+.ledger-check, .ledger-time { text-align: right; white-space: nowrap; color: var(--text-muted); font-size: var(--fs-xs); }
+.ledger-stages { display: flex; gap: 3px; }
+.ledger-stages i { flex: 1; height: 4px; border-radius: 2px; background: var(--border); }
+.ledger-stages i.passed { background: var(--status-completed); }
+.ledger-stages i.current { background: var(--status-running); }
+.ledger-stages i.current.problem { background: var(--status-failed); }
+.ledger-detail { margin: 4px 0 8px 32px; }
+@container home (max-width: 900px) {
+  .ledger-head, .ledger-main { grid-template-columns: 10px minmax(0, 1fr) 84px 44px 72px; }
+  .ledger-where, .ledger-doing { display: none; }
+}
+
+/* 홈 검토 데스크 (HomePage.jsx renderDesk): 왼쪽 목록 + 오른쪽 결과 요약 카드 */
+.desk-keys { margin-left: 10px; font-size: var(--fs-2xs); font-weight: 400; color: var(--text-faint); }
+.review-desk { display: grid; grid-template-columns: minmax(240px, 340px) minmax(0, 1fr); gap: 12px; align-items: start; }
+/* 검토 목록은 Astryx List·ListItem(행 여백·선택·호버는 부품 것). 목록 높이 제한과 설명 줄 배치만 */
+.desk-list { max-height: 70vh; overflow-y: auto; }
+.desk-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.desk-detail { position: sticky; top: 0; min-width: 0; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--surface-card); box-shadow: var(--shadow-card); }
+.desk-detail-head { display: flex; align-items: baseline; gap: 10px; }
+.desk-detail-head h4 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-lg); }
+.desk-detail-meta { margin: 2px 0 8px; font-size: var(--fs-xs); color: var(--text-dim); }
+.desk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+.desk-nav { display: inline-flex; gap: 4px; margin-left: auto; }
+.home-loading { display: flex; align-items: center; gap: 6px; }
+.desk-detail .summary-card:not(.summary-card-wide) { margin: 0; max-height: 60vh; }
+@container home (max-width: 760px) {
+  .review-desk { grid-template-columns: 1fr; }
+  .desk-list { max-height: 30vh; }
+  .desk-detail { position: static; }
+}
+
+/* 주의 칸 (AlertTray.jsx): 입력창 위 한 줄, 펼치면 위로 내용(항목마다 Astryx Banner, 색은 Banner status) */
+.alert-tray { flex-shrink: 0; margin: 4px 20px 6px; }
+.alert-tray-items { display: flex; flex-direction: column; gap: 6px; max-height: 40vh; overflow-y: auto; margin-bottom: 6px; }
+.alert-tray-items[hidden] { display: none; }
+.alert-tray-bar { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); font-size: var(--fs-xs); text-align: left; }
+.alert-tray-urgent .alert-tray-bar { border-color: color-mix(in srgb, var(--status-failed) 55%, transparent); background: color-mix(in srgb, var(--status-failed) 10%, var(--surface-2)); }
+.alert-tray-warn .alert-tray-bar { border-color: color-mix(in srgb, var(--status-stopped) 55%, transparent); background: color-mix(in srgb, var(--status-stopped) 10%, var(--surface-2)); }
+.alert-tray-icon { flex-shrink: 0; display: inline-flex; }
+.alert-tray-urgent .alert-tray-icon { color: var(--status-failed); }
+.alert-tray-warn .alert-tray-icon { color: var(--status-stopped); }
+.alert-tray-chips { flex: 1; min-width: 0; display: flex; gap: 4px; overflow: hidden; }
+.alert-tray-chips > * { flex-shrink: 0; }
+.alert-tray-toggle { flex-shrink: 0; color: var(--text-dim); }
+
+/* 로그 타임라인 (SessionView EventLog): 최상위 기록마다 세로선 + 종류별 점, 마지막 답변은 강조 카드.
+   로그 미니맵이 .event-log 의 직계 자식을 세므로 감싸는 요소 없이 가상 요소로만 그림 */
+.event-log > .event, .event-log > .tool-group, .event-log > .turn-usage { position: relative; margin-left: 24px; border-bottom: 0; }
+.event-log > .event::after, .event-log > .tool-group::after, .event-log > .turn-usage::after { content: ''; position: absolute; left: -18px; top: 0; bottom: 0; width: 2px; background: var(--border); opacity: 0.6; }
+.event-log > .event::before, .event-log > .tool-group::before { content: ''; position: absolute; z-index: 1; left: -24px; top: calc(var(--event-pad) + 3px); width: 14px; height: 14px; box-sizing: border-box; border: 2px solid var(--text-faint); border-radius: 50%; background: var(--surface-0); }
+.event-log > .tool-group::before { top: 8px; width: 10px; height: 10px; left: -22px; }
+.event-log > .event-user::before { border-color: var(--accent-line); background: var(--accent-soft); }
+.event-log > .event-text::before { border-color: var(--accent); }
+.event-log > .event-result::before { border-color: var(--status-completed); }
+.event-log > .event-relay::before { border-color: var(--warn-text); }
+.event-log > .event-error::before, .event-log > .event-is-error::before, .event-log > .tool-group[data-log-mark="error"]::before { border-color: var(--status-failed); background: color-mix(in srgb, var(--status-failed) 25%, var(--surface-0)); }
+.event-log > .tool-group[data-log-mark="checklist"]::before { border-color: var(--status-completed); }
+.event-log > [data-log-mark="question"]::before { border-color: var(--unseen); }
+.event-log > .event-pending::before { border-style: dashed; border-color: var(--accent); }
+.event-log > .event-final { margin-top: 6px; margin-bottom: 6px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: var(--radius-lg); background: var(--surface-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent); }
+.event-log > .event-final::before { top: 15px; border-color: var(--accent); background: var(--accent); }
+.event-log > .event-final::after { top: -6px; bottom: -6px; left: -19px; }
+
+/* 좁은 화면: 작업 목록이 겹쳐 뜰 때 레일 오른쪽에 붙임 */
+@media (max-width: 700px) {
+  .layout:not(.sidebar-is-collapsed) .sidebar { left: var(--rail-w); }
+}

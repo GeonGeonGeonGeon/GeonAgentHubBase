@@ -1,0 +1,53 @@
+{
+  "projectPaths": [
+    "{{HUB_DIR}}"
+  ],
+  "defaultProjectPath": "{{HUB_DIR}}",
+  "projects": {},
+  "maxConcurrent": 10,
+  "oneTaskPerProject": false,
+  "autoTitle": true,
+  "codexModelIds": [],
+  "prompts": [],
+  "shortcuts": {
+    "home": "Alt+H",
+    "focus-input": "Alt+T",
+    "sidebar": "none",
+    "hub": "Alt+J",
+    "active-next": "Alt+I",
+    "active-prev": "Alt+Shift+I",
+    "restart": "Alt+B"
+  },
+  "hubModels": {
+    "main": {
+      "provider": "claude",
+      "model": "opus:xhigh"
+    },
+    "review": {
+      "provider": "codex",
+      "model": "gpt-6.2-sol:high"
+    }
+  },
+  "usageHoldPercent": 98,
+  "autoRetryOnLimit": true,
+  "autoResume": true,
+  "notify": {
+    "url": "",
+    "completed": true,
+    "failed": true,
+    "waiting": true
+  },
+  "skipPermissions": true,
+  "dangerCommandGuard": true,
+  "stallMinutes": 15,
+  "permissionPrompts": true,
+  "subtaskAutoReport": true,
+  "detachedRuns": true,
+  "rereadGuard": true,
+  "outputTrim": true,
+  "syntaxCheck": true,
+  "reportLimit": true,
+  "investigateReadOnly": true,
+  "lightExploreSubagents": true,
+  "quickModel": "haiku"
+}

@@ -1,0 +1,112 @@
+/* UI 디자인 시안 2차 (docs/design/ui-mockups-2.html) — 작업 패널·변경 보기·파일 보기 묶음(8·12·13·37·38·39·40). styles.css 뒤에 불러와 덮어씀. 색은 :root 토큰 */
+
+/* 8 체크리스트 들여쓰기: 머리는 번호·제목·상태·세부 개수(오른쪽 고정 열)·펼침 표시의 격자,
+   세부 단계는 세로 연결선 + 꺾인 가지, 설명은 제목 시작 위치에 맞춤 */
+.checklist-item-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 3.2em auto; align-items: center; column-gap: 8px; }
+.checklist-step-count { text-align: right; font-variant-numeric: tabular-nums; }
+.checklist-item-body { padding: 0 10px 8px 36px; }
+.checklist-steps { margin: 6px 0 2px; padding: 0; border-left: 0; }
+.checklist-step { position: relative; padding: 3px 0 3px 18px; }
+.checklist-step::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--border); }
+.checklist-step:last-child::before { bottom: auto; height: 14px; }
+.checklist-step::after { content: ''; position: absolute; left: 0; top: 14px; width: 12px; border-top: 1px solid var(--border); }
+.checklist-step .checklist-symbol { width: 14px; }
+.checklist-step .checklist-item-title { flex-wrap: nowrap; justify-content: space-between; }
+.checklist-step .checklist-item-title > span:first-child { min-width: 0; }
+.checklist-item-body .checklist-detail, .checklist-item-body .checklist-evidence, .checklist-item-body .checklist-files { padding-left: 0; }
+.checklist-step .checklist-detail, .checklist-step .checklist-files, .checklist-step .checklist-evidence { margin-left: 0; }
+
+/* 13 코드 여백 설계: 넓은 줄 번호 여백(수정 조각 안 번호), 들여쓰기 안내선, 누른 줄 = 현재 줄 */
+.code-num { min-width: 3.2em; padding: 0 8px 0 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.code-num + .code-num { padding-left: 4px; }
+.code-sign { padding: 0 6px; border-left: 1px solid var(--border-soft); }
+.code-text { padding: 0 16px 0 8px; }
+.code-same .code-text { color: var(--text-muted); }
+.code-indent { box-shadow: inset 1px 0 0 var(--color-border); }
+.code-row[data-row] { cursor: default; }
+.code-current > td { background-image: linear-gradient(color-mix(in srgb, var(--color-info) 12%, transparent), color-mix(in srgb, var(--color-info) 12%, transparent)); }
+.code-current > td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+.code-current .code-num { color: var(--text); }
+.code-finding > td:last-child { box-shadow: inset -3px 0 0 var(--warn-text); }
+.blame-line-number { min-width: 3.2em; padding: 0 10px 0 12px; font-variant-numeric: tabular-nums; border-right: 1px solid var(--border-soft); }
+.blame-code { padding-left: 10px; }
+.blame-table tr:hover { background: var(--surface-hover); }
+
+/* 12 단어 단위 대비: 바뀐 줄의 옅은 바탕 위에 실제로 달라진 부분만 진하게 */
+.code-word { padding: 0; border-radius: 2px; color: inherit; font-weight: 600; }
+.code-add .code-word { background: var(--color-success-muted); color: var(--color-on-success-muted); }
+.code-remove .code-word { background: var(--color-error-muted); color: var(--color-on-error-muted); }
+
+/* 38 좌우 분할 diff: 왼쪽 이전·오른쪽 새 코드. 같은 행이라 높이가 맞고, 좌우 보기는 항상 줄바꿈 */
+.code-view-split .code-table { width: 100%; table-layout: fixed; }
+.code-view-split .code-num { width: 3.6em; min-width: 0; }
+.code-view-split .code-sign { width: 1.8em; }
+.code-view-split .code-col-num { width: 3.6em; }
+.code-view-split .code-col-sign { width: 1.8em; }
+.code-view-split .code-col-text { width: 50%; }
+.code-view-split .code-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.code-view-split .code-row > td:nth-child(4) { border-left: 1px solid var(--border); }
+.code-view-split td.code-add { background: var(--color-syntax-added); }
+.code-view-split td.code-add.code-text, .code-view-split td.code-add.code-sign { color: var(--color-text-success); }
+.code-view-split td.code-remove { background: var(--color-syntax-removed); }
+.code-view-split td.code-remove.code-text, .code-view-split td.code-remove.code-sign { color: var(--color-text-error); }
+.code-view-split td.code-empty { background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--color-tint-hover) 3%, transparent) 6px 12px); }
+/* 보기 방식 전환 (Astryx SegmentedControl): 머리줄이 좁아도 줄어들지 않게 */
+.diff-layout-toggle { flex-shrink: 0; }
+
+/* 39 파일 보기 변경 미니맵: 코드 오른쪽 세로 띠에 전체 길이 기준 추가·삭제·Codex 지적 위치. 누르면 그 줄로 */
+.code-frame { flex: 1; min-height: 0; display: flex; }
+.code-frame > .code-view { flex: 1; min-width: 0; }
+.code-minimap { position: relative; flex: 0 0 12px; background: var(--surface-code); border-left: 1px solid var(--border-soft); }
+.code-minimap-mark { all: unset; position: absolute; left: 2px; right: 2px; height: 3px; border-radius: 1px; cursor: pointer; }
+/* 추가는 왼쪽 절반, 삭제는 오른쪽 절반 (같은 높이에 겹쳐도 둘 다 보임) */
+.code-minimap-mark.add { left: 1px; right: 6px; background: var(--status-completed); }
+.code-minimap-mark.del { left: 6px; right: 1px; background: var(--status-failed); }
+.code-minimap-mark.finding { left: 0; right: 0; height: 4px; z-index: 1; background: var(--warn-text); }
+.code-minimap-mark:hover { outline: 1px solid var(--text); }
+
+/* 40 파일 종류 표식: 색 네모 대신 확장자 글자 표식 */
+.file-kind {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  min-width: 2.7em; height: 16px; padding: 0 3px; border-radius: 3px;
+  background: color-mix(in srgb, var(--kind-color) 16%, transparent); color: var(--kind-color);
+  font-family: var(--mono); font-size: var(--fs-2xs); font-weight: 700; line-height: 1; letter-spacing: 0;
+}
+.diff-file .file-kind { margin-right: 2px; }
+
+/* 탭 배지 = Astryx Badge (결과 있음 점은 StatusDot). 44px 탭 폭을 넘지 않게만 */
+.wp-tab-badge { max-width: 42px; overflow: hidden; }
+
+/* 문서 파일(.md·.markdown·.txt) 변경 보기: 본문 글꼴·넓은 줄 간격, 항상 줄바꿈 (DiffViewer.jsx isDocPath) */
+.code-view-prose { font-family: var(--font); font-size: var(--fs-sm); line-height: 1.75; }
+.code-view-prose .code-num, .code-view-prose .code-sign { font-family: var(--mono); font-size: var(--fs-xs); }
+/* 변경 파일 창 경로 줄: 경로 + md 의 미리보기/변경 전환 */
+.diff-viewer-path { display: flex; align-items: center; gap: 12px; }
+.diff-viewer-path-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* md 미리보기 (MarkdownPreview.jsx): 문서 본문 + 오른쪽 목차. 이 작업이 바꾼 절은 왼쪽 막대 */
+.md-preview { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.md-preview-empty { padding: 16px; }
+.md-preview-bar { display: flex; align-items: center; gap: 16px; padding: 6px 16px; border-bottom: 1px solid var(--surface-hover); font-size: var(--fs-sm); color: var(--text-muted); }
+.md-preview-main { flex: 1; min-height: 0; display: flex; }
+.md-preview-doc { flex: 1; min-width: 0; overflow: auto; padding: 16px 32px 64px 20px; }
+.md-preview-doc .markdown { max-width: 82ch; font-size: var(--fs-md); line-height: 1.75; }
+.md-preview-doc .markdown h3 { font-size: 1.45em; padding-bottom: 4px; border-bottom: 1px solid var(--surface-hover); }
+.md-preview-doc .markdown h4 { font-size: 1.25em; }
+.md-preview-doc .markdown h5 { font-size: 1.08em; }
+.md-preview-section { padding: 2px 0 2px 14px; border-left: 3px solid transparent; }
+.md-preview-section.changed { border-left-color: var(--status-completed); }
+.md-preview-folded { display: flex; align-items: center; gap: 8px; color: var(--text-muted); }
+.md-preview-folded-title { font-weight: 600; }
+.md-preview-folded-title.level-1, .md-preview-folded-title.level-2 { font-size: var(--fs-md); }
+.md-preview-toc { width: 220px; flex-shrink: 0; overflow: auto; padding: 8px 0; border-left: 1px solid var(--surface-hover); }
+.md-toc-item { display: block; width: 100%; padding: 3px 12px; border: 0; background: none; color: var(--text-muted); font-size: var(--fs-xs); text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md-toc-item:hover { background: var(--surface-hover); color: var(--text); }
+.md-toc-item:focus-visible { outline: 2px solid var(--accent-line); outline-offset: -2px; }
+.md-toc-item.level-2 { padding-left: 22px; }
+.md-toc-item.level-3 { padding-left: 32px; }
+.md-toc-item.changed { color: var(--text); }
+.md-toc-item.changed::before { content: '●'; margin-right: 5px; color: var(--status-completed); font-size: 8px; vertical-align: middle; }
+/* 할 일 목록 (markdown.jsx) */
+.md-task { list-style: none; }
+.md-task-mark { margin: 0 6px 0 -18px; }

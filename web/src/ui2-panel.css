@@ -1,0 +1,91 @@
+/* 오른쪽 작업 패널 (WorkPanel.jsx·PanelParts.jsx) — Astryx 재배치 (HUB-GUIDE 7장 재배치 ①) */
+
+/* ── 틀: 위 머리줄(변경 파일·접기) · 본문(카드, 스크롤) · 아래 고정 동작 줄 ── */
+.wp-tabbar { flex-shrink: 0; display: flex; align-items: center; gap: 4px; min-width: 0; padding: 4px 8px 0 12px; border-bottom: 1px solid var(--border-soft); }
+.wp-tabbar > .work-panel-toggle { flex-shrink: 0; margin: 0; }
+.wp-tabbar > .wp-tabs { flex: 1; min-width: 0; }
+
+.wp-panel > .work-panel-body { display: flex; flex-direction: column; gap: 16px; padding: 0 16px 16px; background: var(--surface-panel); }
+/* 위 바깥 여백은 높이 0 첫 항목 + gap 으로 (스크롤 상자의 padding-top 은 sticky 머리를 그만큼 아래에 붙게 만듦) */
+.wp-panel > .work-panel-body::before { content: ''; flex: 0 0 0; }
+.wp-panel > .work-panel-body > * { flex-shrink: 0; }
+
+.wp-foot { flex-shrink: 0; padding: 12px 16px; border-top: 1px solid var(--border-soft); background: var(--surface-panel); }
+.wp-foot:empty { display: none; }
+.wp-foot-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.wp-foot > .wp-foot-actions > * { flex-grow: 1; }
+
+/* ── 카드: 구역마다 하나. 머리 = 제목(13px semibold 보조색) · 옆 요약 · 오른쪽 도구 ── */
+.wp-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; padding: 12px 16px; border: 0; border-radius: var(--radius-lg); background: var(--surface-card); box-shadow: var(--shadow-card); }
+/* 클래식 테마는 --shadow-card 가 none 이고 카드·바탕 색이 거의 같아 테두리로 구분 */
+:root[data-hub-theme="classic"] .wp-card { border: 1px solid var(--border-soft); }
+/* 카드 사이·안 간격은 gap 이 맡음 (접이식 details 카드는 아래에서 따로) */
+.wp-card:not(details) > * { margin-block: 0; }
+.wp-card-head { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 28px; }
+.wp-card-title { flex-shrink: 0; margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted); }
+.wp-card-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xs); color: var(--text-dim); }
+.wp-card-actions { flex-shrink: 0; display: flex; align-items: center; gap: 6px; margin-left: auto; }
+/* 접이식 카드(되돌리기·커밋 기록): details 는 flex 가 듣지 않는 브라우저가 있어 블록. 펼친 내용은 제목 줄 아래 8px 부터, 그 뒤 줄 간격은 원래 규칙대로 */
+details.wp-card { display: block; }
+details.wp-card > summary + * { margin-top: 8px; }
+
+
+/* 카드 안 sticky 도구 줄·폴더 머리: 카드 바탕색. 체크리스트 도구 줄은 카드 위 모서리까지 채움 */
+.wp-card .task-checklist-flat { box-shadow: none; }
+.wp-panel .wp-group-head { top: 0; background: var(--surface-card); }
+.wp-panel .panel-result { gap: 16px; padding-top: 0; }
+
+/* ── 변경 파일 행: 체크 · 종류 · 파일명(+흐린 폴더) · 오른쪽 +N −N(아래 변경량 막대), 행 사이 구분선. 줄 고르기·배지는 있을 때만 둘째 줄 ── */
+.work-panel-files > .wp-file { gap: 2px 8px; margin: 0; padding: 6px 4px; border: 0; border-radius: var(--radius); }
+.work-panel-files > .wp-file + .wp-file { border-top: 1px solid var(--border-soft); }
+.wp-file > .wp-file-main { gap: 8px; padding: 0; }
+.wp-file-main > .wp-file-name { flex: 1; min-width: 0; }
+.wp-file-name > .wp-file-dir { margin-left: 6px; }
+.wp-file-stats { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.wp-file-stats:empty { display: none; }
+.wp-file-stats > .wp-change-bar { width: 40px; height: 3px; }
+.wp-file > .wp-file-side { padding-left: 24px; }
+
+/* ── 좁은 패널(좁은 화면 고정 260px 등): 바깥·카드 여백을 줄이고 탭 여백도 한 단계 더 ── */
+@container workpanel (max-width: 300px) {
+  .wp-tabbar { padding-left: 8px; }
+  .wp-panel > .work-panel-body { gap: 12px; padding: 0 8px 8px; }
+  .wp-card { padding: 12px; }
+  .wp-foot { padding: 8px; }
+}
+
+/* 기억 요청 탭 (MemoryProposalList, 좁은 패널용. 설정 화면·작업 화면 카드는 styles.css 그대로) */
+.wp-panel .memory-requests { display: flex; flex-direction: column; gap: 10px; margin: 0; padding-top: 12px; }
+.wp-panel .memory-requests h3 { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted); }
+.wp-panel .memory-requests > h3 ~ * { margin-block: 0; }
+.wp-panel .memory-intro { font-size: var(--fs-xs); line-height: 1.5; color: var(--text-dim); }
+.wp-panel .memory-proposal-card { max-height: none; overflow: visible; padding: 12px; border: 0; border-radius: var(--radius-lg); background: var(--surface-card); box-shadow: var(--shadow-card); }
+:root[data-hub-theme="classic"] .wp-panel .memory-proposal-card { border: 1px solid var(--border-soft); }
+.wp-panel .memory-proposal-card .subtask-card-header { position: static; flex-direction: column; align-items: stretch; gap: 2px; background: none; }
+.wp-panel .memory-proposal-card .subtask-card-header h4 { flex-wrap: wrap; gap: 4px 6px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.wp-panel .memory-proposal-card .subtask-card-header .form-hint { font-size: var(--fs-xs); line-height: 1.4; }
+.wp-panel .memory-proposal-body { gap: 8px; padding: 8px 0 0; }
+.wp-panel .memory-proposal-body .memory-proposal-text { font-size: var(--fs-sm); line-height: 1.5; overflow-wrap: anywhere; }
+.wp-panel .memory-change-list { display: flex; flex-direction: column; gap: 4px; line-height: 1.5; }
+.wp-panel .memory-change { padding: 2px 0 2px 8px; }
+.wp-panel .memory-proposal-actions { flex-wrap: wrap; padding-top: 4px; }
+.wp-panel .memory-review-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--border-soft); }
+.wp-panel .memory-review-list > * { margin-block: 0; }
+/* 상주 행: 1줄 = 이름·상태·점검 버튼, 2줄 = 기억 길이·추가 횟수 */
+.wp-panel .memory-review-row { flex-wrap: wrap; gap: 2px 6px; padding: 6px 4px; border-bottom: 0; border-radius: var(--radius); }
+.wp-panel .memory-review-row + .memory-review-row { border-top: 1px solid var(--border-soft); border-radius: 0; }
+.wp-panel .memory-review-name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); }
+.wp-panel .memory-review-state { flex-shrink: 0; }
+.wp-panel .memory-review-meta { order: 3; flex-basis: 100%; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+
+/* 툴 탭 (ToolsTab.jsx): 툴 요청 카드는 기억 요청 카드 모양 그대로, 등록된 툴은 이름·범위 한 줄 + 용도 (펼치면 실행·입력·검증일) */
+.wp-panel .tool-list-title { margin-top: 8px !important; padding-top: 14px; border-top: 1px solid var(--border-soft); }
+.wp-panel .tool-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.wp-panel .tool-row { padding: 8px 10px; border-radius: var(--radius-lg); background: var(--surface-card); }
+.wp-panel .tool-row summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; cursor: pointer; }
+.wp-panel .tool-row-name { font-size: var(--fs-sm); color: var(--text); overflow-wrap: anywhere; }
+.wp-panel .tool-row-scope { margin-left: auto; font-size: var(--fs-xs); }
+.wp-panel .tool-row-purpose { margin: 4px 0 0; font-size: var(--fs-xs); line-height: 1.5; color: var(--text-muted); overflow-wrap: anywhere; }
+.wp-panel .tool-row-detail { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; margin: 6px 0 0; font-size: var(--fs-xs); line-height: 1.5; }
+.wp-panel .tool-row-detail dt { color: var(--text-dim); }
+.wp-panel .tool-row-detail dd { margin: 0; overflow-wrap: anywhere; color: var(--text-muted); }

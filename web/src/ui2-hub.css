@@ -1,0 +1,122 @@
+/* UI 디자인 시안 2차 (docs/design/ui-mockups-2.html) — 대화 묶음(14·15). styles.css 뒤에 불러와 덮어씀. 색은 :root 토큰
+   2026-11-13: 옛 허브 관리 대화 구역(.hub-pane)의 '두 AI 합쳐 보기' 모양을 모든 작업 화면(.session-chat, SessionView)에 적용.
+   허브 좌우 구역·구역 비율·주고받기 흐름선·진행 줄 규칙은 허브 화면과 함께 지움 */
+
+/* 14 발화의 정렬: 로그 타임라인 대신 대화 모양. 사용자 지시는 오른쪽 좁은 말풍선,
+   AI 답변(Codex 검증 메시지 포함)은 왼쪽 본문 폭, 도구 기록은 한 단계 들여씀 */
+/* 기록은 턴 카드 안(.hub-turn-body)에 있고, 일치한 기록만 거르는 검색 중에는 로그(.event-log) 바로 아래에 있음 */
+.session-chat :is(.event-log, .hub-turn-body) > :is(.event, .tool-group, .turn-usage) { margin-left: 0; }
+.session-chat :is(.event-log, .hub-turn-body) > :is(.event, .tool-group)::before, .session-chat :is(.event-log, .hub-turn-body) > :is(.event, .tool-group, .turn-usage)::after { display: none; }
+.session-chat :is(.event-log, .hub-turn-body) > .event { border-bottom: 0; }
+/* 머리(종류·시각)를 본문 위 한 줄로 올려 본문이 폭을 다 씀 */
+.session-chat :is(.event-log, .hub-turn-body) > .event:is(.event-user, .event-text, .event-result, .event-relay) { flex-direction: column; gap: 4px; }
+.session-chat :is(.event-log, .hub-turn-body) > .event:is(.event-user, .event-text, .event-result, .event-relay) > .event-kind { width: auto; flex-direction: row; align-items: baseline; gap: 6px; padding-top: 0; font-size: var(--fs-xs); }
+.session-chat :is(.event-log, .hub-turn-body) > .event-user:not(.event-relay) {
+  width: fit-content; max-width: min(80%, 560px); margin: 10px 0 10px auto; padding: 8px 12px;
+  border-radius: 12px 12px 4px 12px; background: var(--accent-soft);
+}
+.session-chat :is(.event-log, .hub-turn-body) > .event-user:not(.event-relay) > .event-kind { justify-content: flex-end; }
+.session-chat :is(.event-log, .hub-turn-body) > .event-user:not(.event-relay) .event-text { color: var(--text); }
+.session-chat :is(.event-log, .hub-turn-body) > .event:is(.event-text, .event-result, .event-relay) { max-width: var(--hub-measure, none); margin-right: auto; }
+.session-chat :is(.event-log, .hub-turn-body) > .event-relay { margin-top: 8px; margin-bottom: 8px; }
+/* 도구 기록·단계 안내·비용 줄은 답변 아래 한 단계 들여쓰기 */
+.session-chat :is(.event-log, .hub-turn-body) > .tool-group,
+.session-chat :is(.event-log, .hub-turn-body) > .event:is(.event-tool, .event-tool_result, .event-system, .event-stage) { margin-left: 20px; padding-left: 10px; border-left: 2px solid var(--border); }
+.session-chat :is(.event-log, .hub-turn-body) > .turn-usage { margin-left: 20px; }
+/* 최종 답 강조 카드 (턴마다 마지막 답) */
+.session-chat :is(.event-log, .hub-turn-body) > .event-final { max-width: var(--hub-measure, none); }
+/* 글 폭은 읽기 설정(--hub-measure, 기본 화면 전체)을 따름 — 결과 요약·검색 중 최종 답의 70자 제한(ui2-session.css) 대신 */
+.session-chat :is(.summary-result, .event-log > .event-final) .markdown { max-width: var(--hub-measure, none); }
+.session-chat .summary-card-wide .summary-body { max-width: var(--hub-measure, none); }
+.session-chat .hub-turn-body > .event-final {
+  margin: 8px 0; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: var(--radius-lg); background: var(--surface-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.session-chat .hub-turn-body > .event-final.hub-question { border-color: var(--unseen); box-shadow: 0 0 0 3px color-mix(in srgb, var(--unseen) 14%, transparent); }
+
+/* 읽기 설정(보기 메뉴): 글자 크기·줄간격·본문 폭. 답변 본문의 문단·목록 여백은 최종 답 카드와 같게 */
+.session-chat .event-log .event:is(.event-user, .event-text, .event-result, .event-relay) > .event-text { font-size: var(--hub-fs, var(--fs-md)); line-height: var(--hub-lh, 1.6); }
+.session-chat .hub-turn-body .markdown { line-height: var(--hub-lh, 1.7); }
+.session-chat .hub-turn-body .markdown p { margin: 0 0 10px; }
+.session-chat .hub-turn-body .markdown :is(ul, ol) { margin: 4px 0 12px; padding-left: 20px; }
+.session-chat .hub-turn-body .markdown li + li { margin-top: 3px; }
+.session-chat .hub-turn-body .markdown .code-block { margin: 8px 0 12px; }
+.session-chat .hub-turn-body .markdown > :last-child { margin-bottom: 0; }
+
+/* 턴 카드: 사용자 지시 하나와 그 결과. 머리는 읽는 동안 위에 붙어 있음 */
+.hub-turn { margin: 8px 0 14px; border: 1px solid var(--border-soft); border-radius: var(--radius-lg); }
+.hub-turn-running { border-color: var(--accent-line); }
+.hub-turn-head {
+  position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+  padding: 5px 10px; border-bottom: 1px solid var(--border-soft); border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--surface-card); font-size: var(--fs-xs); color: var(--text-muted);
+}
+.hub-turn-collapsed .hub-turn-head { position: static; border-bottom: 0; border-radius: var(--radius-lg); }
+.hub-turn-toggle { flex: 1 1 200px; min-width: 0; display: flex; align-items: baseline; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.hub-turn-toggle:hover .hub-turn-title { color: var(--accent); }
+.hub-turn-number { font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+.hub-turn-time { color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.hub-turn-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-size: var(--fs-sm); }
+/* 흐름 단계(Astryx Badge)·고친 파일(Astryx Button) 줄 */
+.hub-turn-body { padding: 2px 10px 8px; }
+.hub-turn-preview { margin: 0; padding: 0 10px 7px 30px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-dim); font-size: var(--fs-sm); }
+.hub-turn-meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 12px; margin-top: 6px; font-size: var(--fs-2xs); color: var(--text-faint); }
+.hub-turn-gap, .hub-unread-divider { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; font-size: var(--fs-2xs); color: var(--text-faint); }
+.hub-turn-gap::before, .hub-turn-gap::after, .hub-unread-divider::before, .hub-unread-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.hub-unread-divider { color: var(--unseen); font-weight: 600; }
+.hub-unread-divider::before, .hub-unread-divider::after { background: color-mix(in srgb, var(--unseen) 60%, transparent); }
+.hub-turn-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+
+/* 답변: 첫 줄 결론은 헤드라인, 형식 항목(바꾼 점·확인한 내용·검증·남은 문제)은 이름표와 왼쪽 선으로 구분 */
+.hub-headline .markdown p { margin: 0 0 8px; font-size: 1.06em; font-weight: 600; color: var(--text); }
+.hub-section { margin: 8px 0 10px; padding-left: 10px; border-left: 2px solid var(--border); }
+.hub-section-label { margin-bottom: 2px; font-size: var(--fs-2xs); font-weight: 600; color: var(--text-muted); }
+.hub-section-changed { border-left-color: var(--accent-line); }
+.hub-section-checked { border-left-color: color-mix(in srgb, var(--status-completed) 55%, transparent); }
+.hub-section-peer { border-left-color: color-mix(in srgb, var(--warn-text) 55%, transparent); }
+.hub-section-issues { border-left-color: color-mix(in srgb, var(--status-stopped) 60%, transparent); }
+
+/* 보낸 peer 요청 카드 (지난 허브 대화): 첫 줄만 */
+.hub-peer-card { margin-top: 8px; padding: 6px 10px; border: 1px dashed var(--accent-line); border-radius: var(--radius); background: color-mix(in srgb, var(--accent-soft) 50%, transparent); }
+.hub-peer-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: var(--fs-xs); }
+.hub-peer-card-to { font-weight: 600; color: var(--accent); }
+.hub-peer-card-preview { margin: 4px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-dim); font-size: var(--fs-sm); }
+/* 받은 답변(Codex 검토 피드백)은 앞부분만, 검토 통과는 한 줄 배지 */
+.hub-relay-preview { margin: 0; color: var(--text-dim); }
+.hub-relay-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.session-chat .event-hub-passed { display: block; margin: 6px 0; padding: 0; }
+.event-hub-passed > .event-text { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--border); }
+/* 질문 빠른 답 */
+.hub-quick-replies { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 6px; font-size: var(--fs-xs); color: var(--text-muted); }
+/* 답변 속 경로 칩 */
+.md-path { padding: 0 4px; border: 0; border-radius: 4px; background: var(--surface-2); color: var(--accent); font-family: var(--font-mono, monospace); font-size: 0.9em; cursor: pointer; }
+.md-path:hover { text-decoration: underline; }
+.code-block-folded pre { -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent); mask-image: linear-gradient(to bottom, #000 60%, transparent); }
+/* `원문 보기` 로 이동한 기록을 잠깐 윤곽으로 표시 (한 번, 반복 움직임 없음) */
+.session-chat .hub-flow-target { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius); }
+
+/* 보기 메뉴 (Astryx Popover 안): 이름 + SegmentedControl 줄 */
+.hub-view-menu { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.hub-view-choice { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); color: var(--text-muted); }
+
+/* 15 입력 도크: 입력창을 둥근 독립 표면으로 띄우고, 첨부는 입력 위·첨부 버튼과 전송 단추는 아래 줄.
+   대기 중인 지시는 도크 아래 상태 줄로 옮김 (session-view 는 세로 flex 라 order 로 순서만 바꿈) */
+.session-chat .message-form { padding: 6px var(--session-gutter, 20px) 10px; border-top: 0; }
+.session-chat .message-input {
+  flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 8px 10px 6px; border: 1px solid var(--border); border-radius: 14px;
+  background: var(--surface-card); box-shadow: var(--shadow-float);
+}
+.session-chat .message-input:focus-within { border-color: var(--accent-line); }
+.session-chat .message-input textarea { order: 1; flex: 1 0 100%; max-height: 30vh; overflow-y: auto; padding: 4px 2px; border: 0; background: transparent; resize: none; box-shadow: none; outline: none; }
+.session-chat .message-input .attachment-bar { display: contents; }
+.session-chat .message-input .attachment-chip { order: 0; }
+.session-chat .message-input .attach-button, .session-chat .message-input .attachment-bar .error-inline { order: 2; }
+.session-chat .message-input .attachment-actions { order: 2; margin-left: auto; }
+.session-chat > .message-form { order: 1; }
+.session-chat > .queued-message { order: 2; margin: 0 var(--session-gutter, 20px) 10px; padding: 6px 10px; border: 0; border-radius: var(--radius); background: var(--surface-2); }
+.session-chat > .error { order: 3; }
+
+/* 검증 주고받기를 숨긴 대신 최종 답 머리·결과 요약 머리에 붙는 작은 검토 표시 (2026-11-14) */
+.review-note { margin-left: 8px; padding: 0 6px; border-radius: 999px; font-size: var(--fs-2xs); font-weight: 400; color: var(--status-completed); border: 1px solid currentColor; opacity: .85; white-space: nowrap; cursor: help; }
+.review-note-open { color: var(--warn-text); }

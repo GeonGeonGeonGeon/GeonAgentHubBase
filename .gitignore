@@ -1,0 +1,7 @@
+# 실행 데이터(설정·세션 기록·첨부)·의존성·빌드 결과·색인은 PC 마다 따로 생김
+node_modules/
+data/
+web/dist/
+workspaces/
+.codegraph/
+*.stackdump
